@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ddcutil "No displays found": causes and fixes · Dimly</title>
+<meta name="description" content="Fix ddcutil &quot;No displays found&quot; and i2c permission denied errors on Ubuntu and Linux Mint: DDC/CI setting, i2c-dev, permissions, docks and NVIDIA.">
+<link rel="canonical" href="https://saikatnjm.github.io/dimly/guides/ddcutil-no-displays-found/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Dimly">
+<meta property="og:title" content="ddcutil &quot;No displays found&quot;: causes and fixes">
+<meta property="og:description" content="A checklist for ddcutil &quot;No displays found&quot;, i2c permission denied and invalid display errors on Ubuntu and Linux Mint.">
+<meta property="og:url" content="https://saikatnjm.github.io/dimly/guides/ddcutil-no-displays-found/">
+<meta property="og:image" content="https://saikatnjm.github.io/dimly/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f6f4" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../guide.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Fix ddcutil \"No displays found\" and i2c permission errors",
+  "description": "Fix ddcutil \"No displays found\" and i2c permission denied errors on Ubuntu and Linux Mint: DDC/CI setting, i2c-dev, permissions, docks and NVIDIA.",
+  "url": "https://saikatnjm.github.io/dimly/guides/ddcutil-no-displays-found/",
+  "image": "https://saikatnjm.github.io/dimly/og-image.jpg",
+  "datePublished": "2026-12-12",
+  "dateModified": "2026-12-12",
+  "inLanguage": ["en", "bn"],
+  "author": {"@type": "Person", "name": "Saikat Roy", "url": "https://saikatroy.netlify.app/"},
+  "publisher": {"@type": "Organization", "name": "Dimly", "url": "https://saikatnjm.github.io/dimly/"},
+  "about": {"@type": "SoftwareApplication", "name": "Dimly", "operatingSystem": "Linux", "applicationCategory": "UtilitiesApplication"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Dimly", "item": "https://saikatnjm.github.io/dimly/"},
+    {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://saikatnjm.github.io/dimly/guides/"},
+    {"@type": "ListItem", "position": 3, "name": "ddcutil No displays found", "item": "https://saikatnjm.github.io/dimly/guides/ddcutil-no-displays-found/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+  {"@type": "Question", "name": "Why does ddcutil say \"Invalid display\" for my laptop screen?", "acceptedAnswer": {"@type": "Answer", "text": "A laptop's built-in panel doesn't use DDC/CI, so ddcutil can't control it. This is normal. Use the desktop's own brightness control for the laptop screen."}},
+  {"@type": "Question", "name": "Why does ddcutil work with sudo but not without it?", "acceptedAnswer": {"@type": "Answer", "text": "Your user account can't open the /dev/i2c-* devices. Add yourself to the i2c group if it exists, or install a udev rule that gives your login session access, then log out and back in."}},
+  {"@type": "Question", "name": "Does a USB-C dock or adapter work with ddcutil?", "acceptedAnswer": {"@type": "Answer", "text": "Sometimes, but many docks, DisplayLink adapters and KVM switches don't pass DDC/CI through. If the monitor works when plugged straight into the laptop, the dock is the cause."}},
+  {"@type": "Question", "name": "ddcutil detect is very slow. Is something wrong?", "acceptedAnswer": {"@type": "Answer", "text": "Not necessarily. Detection can take several seconds, and some monitors answer slowly. If detection or commands fail at random, try adding --sleep-multiplier 2 to give the monitor more time."}},
+  {"@type": "Question", "name": "Is it safe to run ddcutil?", "acceptedAnswer": {"@type": "Answer", "text": "Reading and changing brightness and contrast is normal use, and ddcutil is widely used for it. Avoid writing to features you don't understand, because a wrong value can change settings in the monitor."}}
+]}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.svg" alt="">Dimly</a>
+    <nav class="nav">
+      <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
+      <a href="../../#install"><span lang="en">Install</span><span lang="bn">ইনস্টল</span></a>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="bn" aria-pressed="false">বাংলা</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<article class="article">
+  <p class="crumbs"><a href="../../">Dimly</a> › <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a></p>
+  <p class="eyebrow"><span lang="en">Troubleshooting</span><span lang="bn">সমস্যা সমাধান</span></p>
+  <h1><span lang="en">Fix ddcutil "No displays found" and i2c permission errors</span><span lang="bn">ddcutil "No displays found" ও i2c permission error ঠিক করুন</span></h1>
+  <p class="lede"><span lang="en">You ran <code>ddcutil detect</code> and got nothing, or "Permission denied". Here are the causes, from most common to least, with the commands to check each one.</span><span lang="bn"><code>ddcutil detect</code> চালিয়ে কিছুই পাননি, বা "Permission denied" দেখছেন? সবচেয়ে সাধারণ কারণ থেকে শুরু করে একে একে কারণগুলো আর যাচাই করার কমান্ড নিচে দেওয়া হলো।</span></p>
+  <p class="meta"><span lang="en">Updated 12 December 2026 · 6 min read</span><span lang="bn">হালনাগাদ: ১২ ডিসেম্বর ২০২৬ · ৬ মিনিটে পড়া</span></p>
+
+  <div class="answer">
+    <p><span lang="en"><strong>Short answer:</strong> Most often the monitor's DDC/CI option is off in its on-screen menu, the <code>i2c-dev</code> kernel module isn't loaded, or your user can't open <code>/dev/i2c-*</code>. Check them in that order. Docks, KVM switches and some NVIDIA setups can also block DDC/CI.</span><span lang="bn"><strong>সংক্ষেপে:</strong> সাধারণত মনিটরের নিজের মেনুতে DDC/CI বন্ধ থাকে, নয়তো <code>i2c-dev</code> kernel module লোড হয়নি, কিংবা আপনার ইউজার <code>/dev/i2c-*</code> খুলতে পারছে না। এই ক্রমে দেখুন। ডক, KVM সুইচ আর কিছু NVIDIA সেটআপও DDC/CI আটকে দিতে পারে।</span></p>
+  </div>
+
+  <h2><span lang="en">Start with two diagnostic commands</span><span lang="bn">আগে দুটি ডায়াগনস্টিক কমান্ড চালান</span></h2>
+  <p><span lang="en">These tell you what is wrong, so you don't have to guess. The first checks your system setup. The second shows what ddcutil found on each connector.</span><span lang="bn">এগুলো থেকে বোঝা যাবে সমস্যা কোথায়, আন্দাজে চলতে হবে না। প্রথমটি আপনার সিস্টেমের সেটআপ দেখায়। দ্বিতীয়টি প্রতিটি কানেক্টরে ddcutil কী পেয়েছে তা দেখায়।</span></p>
+  <div class="cmd"><code>ddcutil environment</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <div class="cmd"><code>ddcutil detect --verbose</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">If ddcutil isn't installed yet, run <code>sudo apt install ddcutil</code> first. A healthy result looks like this:</span><span lang="bn">ddcutil ইনস্টল না থাকলে আগে <code>sudo apt install ddcutil</code> চালান। ঠিকঠাক থাকলে ফলাফল এমন দেখাবে:</span></p>
+  <pre class="out">Display 1
+   I2C bus:  /dev/i2c-5
+   EDID synopsis:
+      Mfg id:               DEL - Dell Inc.
+      Model:                DELL U2419H
+   VCP version:         2.1</pre>
+  <p><span lang="en">The failing case ends with <code>No displays found.</code> Work through the steps below until a monitor shows up.</span><span lang="bn">সমস্যা থাকলে শেষে <code>No displays found.</code> লেখা আসে। কোনো মনিটর দেখা না যাওয়া পর্যন্ত নিচের ধাপগুলো একে একে করুন।</span></p>
+
+  <h2><span lang="en">1. Turn on DDC/CI in the monitor's menu</span><span lang="bn">১. মনিটরের মেনুতে DDC/CI চালু করুন</span></h2>
+  <p><span lang="en">This is the most common cause. Open the monitor's own on-screen menu (the buttons on the monitor) and look for "DDC/CI", usually under System, Setup or Other. Set it to On. Some monitors also turn it off when an "eco" or "game" mode is active, or when the input is set to a different port. Then run <code>ddcutil detect</code> again.</span><span lang="bn">এটাই সবচেয়ে সাধারণ কারণ। মনিটরের নিজের অন-স্ক্রিন মেনু খুলুন (মনিটরের গায়ের বাটন দিয়ে) এবং "DDC/CI" খুঁজুন, সাধারণত System, Setup বা Other-এর ভেতরে থাকে। এটি On করুন। কিছু মনিটরে "eco" বা "game" মোড চালু থাকলে, কিংবা ইনপুট অন্য পোর্টে সেট করা থাকলে এটি বন্ধ হয়ে যায়। তারপর আবার <code>ddcutil detect</code> চালান।</span></p>
+
+  <h2><span lang="en">2. Load the i2c-dev module</span><span lang="bn">২. i2c-dev module লোড করুন</span></h2>
+  <p><span lang="en">ddcutil talks to the monitor through <code>/dev/i2c-*</code> devices, and those only exist when the <code>i2c-dev</code> module is loaded. Check for them:</span><span lang="bn">ddcutil মনিটরের সঙ্গে কথা বলে <code>/dev/i2c-*</code> ডিভাইসের মাধ্যমে, আর সেগুলো তখনই থাকে যখন <code>i2c-dev</code> module লোড করা থাকে। আছে কি না দেখুন:</span></p>
+  <div class="cmd"><code>ls /dev/i2c-*</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">If it says "No such file or directory", load the module now:</span><span lang="bn">"No such file or directory" দেখালে module এখনই লোড করুন:</span></p>
+  <div class="cmd"><code>sudo modprobe i2c-dev</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">That lasts until you reboot. To load it at every boot:</span><span lang="bn">এটি রিবুট পর্যন্ত থাকবে। প্রতিবার বুটে লোড করতে:</span></p>
+  <div class="cmd"><code>echo i2c-dev | sudo tee /etc/modules-load.d/i2c.conf</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+
+  <h2><span lang="en">3. Fix "Permission denied" on /dev/i2c-*</span><span lang="bn">৩. /dev/i2c-* এর "Permission denied" ঠিক করুন</span></h2>
+  <p><span lang="en">Look at who owns the devices:</span><span lang="bn">ডিভাইসগুলোর মালিক কে দেখুন:</span></p>
+  <div class="cmd"><code>ls -l /dev/i2c-*</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <pre class="out">crw------- 1 root root 89, 5 Dec 12 09:14 /dev/i2c-5</pre>
+  <p><span lang="en">Only root can use this one, which is why <code>sudo ddcutil detect</code> works but plain <code>ddcutil detect</code> doesn't. You have two ways to fix it.</span><span lang="bn">এটি শুধু root ব্যবহার করতে পারে, তাই <code>sudo ddcutil detect</code> চলে কিন্তু শুধু <code>ddcutil detect</code> চলে না। ঠিক করার দুটি উপায় আছে।</span></p>
+  <p><span lang="en"><strong>Option A: the i2c group.</strong> If the group exists on your system (<code>getent group i2c</code> prints a line), add yourself to it:</span><span lang="bn"><strong>উপায় ক: i2c group।</strong> আপনার সিস্টেমে group-টি থাকলে (<code>getent group i2c</code> একটি লাইন দেখালে) নিজেকে তাতে যোগ করুন:</span></p>
+  <div class="cmd"><code>sudo usermod -aG i2c $USER</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">This only helps if the devices belong to that group. Check the group column in <code>ls -l /dev/i2c-*</code>. If it still says <code>root</code>, use option B.</span><span lang="bn">ডিভাইসগুলো ওই group-এর হলেই এটি কাজ করবে। <code>ls -l /dev/i2c-*</code>-এর group কলাম দেখুন। সেখানে এখনো <code>root</code> লেখা থাকলে উপায় খ করুন।</span></p>
+  <p><span lang="en"><strong>Option B: a udev rule.</strong> The ddcutil package ships its own rules file on many distributions. If yours doesn't, you can add a rule that gives the person logged in at the screen access to graphics-card I2C buses only:</span><span lang="bn"><strong>উপায় খ: udev rule।</strong> অনেক ডিস্ট্রোতে ddcutil প্যাকেজের সঙ্গেই rules ফাইল আসে। আপনারটিতে না থাকলে একটি rule যোগ করতে পারেন, যা স্ক্রিনের সামনে লগইন করা ব্যক্তিকে শুধু গ্রাফিক্স কার্ডের I2C bus-এ অ্যাক্সেস দেয়:</span></p>
+  <div class="cmd"><code>printf '%s\n' 'SUBSYSTEM=="i2c-dev", KERNEL=="i2c-[0-9]*", ATTRS{class}=="0x030000", TAG+="uaccess"' 'SUBSYSTEM=="i2c-dev", KERNEL=="i2c-[0-9]*", ATTRS{class}=="0x038000", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/60-i2c-ddc.rules</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <div class="cmd"><code>sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger --subsystem-match=i2c-dev</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">Either way, log out and back in so the change applies to your session.</span><span lang="bn">যেটাই করুন, লগ আউট করে আবার লগইন করুন, তাহলেই পরিবর্তন আপনার সেশনে কাজ করবে।</span></p>
+
+  <h2><span lang="en">4. "Invalid display" for the laptop screen is normal</span><span lang="bn">৪. ল্যাপটপের স্ক্রিনে "Invalid display" দেখানো স্বাভাবিক</span></h2>
+  <p><span lang="en">If <code>ddcutil detect</code> lists an "Invalid display" for the laptop's built-in panel but also a normal "Display 1" for your external monitor, nothing is broken. Built-in panels don't use DDC/CI. Their brightness is handled by the desktop. Only worry if no external monitor is listed at all.</span><span lang="bn"><code>ddcutil detect</code> যদি ল্যাপটপের নিজস্ব প্যানেলকে "Invalid display" বলে, কিন্তু বাইরের মনিটরকে স্বাভাবিক "Display 1" হিসেবে দেখায়, তাহলে কিছুই নষ্ট নয়। ল্যাপটপের প্যানেল DDC/CI ব্যবহার করে না। এর ব্রাইটনেস ডেস্কটপ নিজেই সামলায়। বাইরের কোনো মনিটরই তালিকায় না এলে তবেই চিন্তা করুন।</span></p>
+
+  <h2><span lang="en">5. Docks, adapters and KVM switches</span><span lang="bn">৫. ডক, অ্যাডাপ্টার ও KVM সুইচ</span></h2>
+  <p><span lang="en">Many USB-C docks, DisplayLink adapters and KVM switches don't pass DDC/CI through to the monitor. Some cheap HDMI or DisplayPort adapters don't either. To test, plug the monitor straight into the laptop's HDMI or DisplayPort with a plain cable and run <code>ddcutil detect</code> again. If it appears, the dock or adapter is the cause, and you may need a different one. DisplayLink screens in particular are usually not reachable this way.</span><span lang="bn">অনেক USB-C ডক, DisplayLink অ্যাডাপ্টার ও KVM সুইচ DDC/CI মনিটর পর্যন্ত পৌঁছাতে দেয় না। কিছু সস্তা HDMI বা DisplayPort অ্যাডাপ্টারও দেয় না। পরীক্ষা করতে মনিটরটি সরাসরি ল্যাপটপের HDMI বা DisplayPort-এ সাধারণ ক্যাবল দিয়ে লাগান এবং আবার <code>ddcutil detect</code> চালান। এবার দেখা গেলে ডক বা অ্যাডাপ্টারই সমস্যা, অন্য একটি লাগতে পারে। বিশেষ করে DisplayLink স্ক্রিন সাধারণত এভাবে নিয়ন্ত্রণ করা যায় না।</span></p>
+
+  <h2><span lang="en">6. NVIDIA proprietary driver</span><span lang="bn">৬. NVIDIA proprietary driver</span></h2>
+  <p><span lang="en">With NVIDIA's proprietary driver, some cards and connectors need extra driver options before DDC/CI works, and the right options depend on the card. Rather than guess, follow ddcutil's own notes: <a href="https://www.ddcutil.com/nvidia/">ddcutil on NVIDIA</a>. Check steps 1 to 5 first, because they are the cause far more often.</span><span lang="bn">NVIDIA-র proprietary driver-এ কিছু কার্ড ও কানেক্টরে DDC/CI চালাতে বাড়তি driver option লাগে, আর সঠিক option কার্ডভেদে আলাদা। আন্দাজে না চালিয়ে ddcutil-এর নিজস্ব নির্দেশনা দেখুন: <a href="https://www.ddcutil.com/nvidia/">ddcutil on NVIDIA</a>। তবে আগে ১ থেকে ৫ ধাপ দেখে নিন, কারণ বেশিরভাগ সময় সমস্যা সেখানেই থাকে।</span></p>
+
+  <h2><span lang="en">7. Slow or fussy monitors</span><span lang="bn">৭. ধীর বা খুঁতখুঁতে মনিটর</span></h2>
+  <p><span lang="en">Some monitors answer DDC/CI slowly, so detection fails now and then or gives odd errors. Give the monitor more time between messages:</span><span lang="bn">কিছু মনিটর DDC/CI-তে ধীরে সাড়া দেয়, ফলে detect মাঝেমধ্যে ব্যর্থ হয় বা অদ্ভুত error আসে। মনিটরকে প্রতিটি বার্তার মাঝে বেশি সময় দিন:</span></p>
+  <div class="cmd"><code>ddcutil detect --sleep-multiplier 2</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">A value above 1 slows ddcutil down but makes it more patient. Unplug and replug the cable, or power-cycle the monitor, if it still fails.</span><span lang="bn">১-এর বেশি মান দিলে ddcutil ধীর হয় কিন্তু বেশি ধৈর্য ধরে। তবুও না হলে ক্যাবল খুলে আবার লাগান, অথবা মনিটর বন্ধ করে আবার চালু করুন।</span></p>
+
+  <p><span lang="en">When it works, test it with <code>ddcutil getvcp 10</code>, which prints the monitor's current brightness.</span><span lang="bn">কাজ শুরু হলে <code>ddcutil getvcp 10</code> দিয়ে পরীক্ষা করুন, এটি মনিটরের বর্তমান ব্রাইটনেস দেখাবে।</span></p>
+
+  <section class="try">
+    <h2><span lang="en">The easy way: Dimly</span><span lang="bn">সহজ উপায়: Dimly</span></h2>
+    <p><span lang="en">Dimly's .deb package sets up <code>i2c-dev</code> loading and access for you, so steps 2 and 3 are done at install. Log out and in once afterwards. If monitors still can't be reached, Dimly's window says what's wrong: ddcutil missing, i2c-dev not loaded, or no permission yet. It can't fix a monitor with DDC/CI off, or a dock that blocks it.</span><span lang="bn">Dimly-র .deb প্যাকেজ <code>i2c-dev</code> লোড করা আর অ্যাক্সেসের ব্যবস্থা নিজেই করে দেয়, তাই ২ ও ৩ ধাপ ইনস্টলের সময়ই হয়ে যায়। এরপর একবার লগ আউট করে লগইন করুন। তবুও মনিটর না পেলে Dimly-র উইন্ডো জানায় সমস্যা কী: ddcutil নেই, i2c-dev লোড হয়নি, নাকি এখনো permission নেই। তবে মনিটরের DDC/CI বন্ধ থাকলে বা ডক আটকে দিলে Dimly কিছু করতে পারে না।</span></p>
+    <div class="actions">
+      <a class="btn" download href="https://github.com/saikatnjm/dimly/releases/latest/download/dimly_latest_all.deb"><span lang="en">Download Dimly (.deb)</span><span lang="bn">Dimly ডাউনলোড (.deb)</span></a>
+      <a class="btn" href="../../"><span lang="en">See how it works</span><span lang="bn">কীভাবে কাজ করে দেখুন</span></a>
+    </div>
+  </section>
+
+  <h2><span lang="en">Questions</span><span lang="bn">প্রশ্নোত্তর</span></h2>
+  <div class="faq">
+    <details><summary><span lang="en">Why does ddcutil say "Invalid display" for my laptop screen?</span><span lang="bn">ল্যাপটপের স্ক্রিনে ddcutil "Invalid display" বলছে কেন?</span></summary><p><span lang="en">A laptop's built-in panel doesn't use DDC/CI, so ddcutil can't control it. This is normal. Use the desktop's own brightness control for the laptop screen.</span><span lang="bn">ল্যাপটপের নিজস্ব প্যানেল DDC/CI ব্যবহার করে না, তাই ddcutil সেটি নিয়ন্ত্রণ করতে পারে না। এটা স্বাভাবিক। ল্যাপটপ স্ক্রিনের জন্য ডেস্কটপের নিজস্ব ব্রাইটনেস কন্ট্রোল ব্যবহার করুন।</span></p></details>
+    <details><summary><span lang="en">Why does ddcutil work with sudo but not without it?</span><span lang="bn">sudo দিলে ddcutil চলে, কিন্তু ছাড়া চলে না কেন?</span></summary><p><span lang="en">Your user account can't open the /dev/i2c-* devices. Add yourself to the i2c group if it exists, or install a udev rule that gives your login session access, then log out and back in.</span><span lang="bn">আপনার ইউজার অ্যাকাউন্ট /dev/i2c-* ডিভাইস খুলতে পারছে না। i2c group থাকলে নিজেকে তাতে যোগ করুন, অথবা এমন একটি udev rule বসান যা আপনার লগইন সেশনকে অ্যাক্সেস দেয়, তারপর লগ আউট করে আবার লগইন করুন।</span></p></details>
+    <details><summary><span lang="en">Does a USB-C dock or adapter work with ddcutil?</span><span lang="bn">USB-C ডক বা অ্যাডাপ্টারে কি ddcutil চলে?</span></summary><p><span lang="en">Sometimes, but many docks, DisplayLink adapters and KVM switches don't pass DDC/CI through. If the monitor works when plugged straight into the laptop, the dock is the cause.</span><span lang="bn">কখনো কখনো চলে, কিন্তু অনেক ডক, DisplayLink অ্যাডাপ্টার ও KVM সুইচ DDC/CI পার করে না। মনিটর সরাসরি ল্যাপটপে লাগালে কাজ করলে ডকই সমস্যা।</span></p></details>
+    <details><summary><span lang="en">ddcutil detect is very slow. Is something wrong?</span><span lang="bn">ddcutil detect খুব ধীর। কিছু কি ভুল?</span></summary><p><span lang="en">Not necessarily. Detection can take several seconds, and some monitors answer slowly. If detection or commands fail at random, try adding --sleep-multiplier 2 to give the monitor more time.</span><span lang="bn">জরুরি নয়। detect করতে কয়েক সেকেন্ড লাগতে পারে, আর কিছু মনিটর ধীরে সাড়া দেয়। detect বা কমান্ড যদি যখন-তখন ব্যর্থ হয়, --sleep-multiplier 2 যোগ করে মনিটরকে বেশি সময় দিয়ে দেখুন।</span></p></details>
+    <details><summary><span lang="en">Is it safe to run ddcutil?</span><span lang="bn">ddcutil চালানো কি নিরাপদ?</span></summary><p><span lang="en">Reading and changing brightness and contrast is normal use, and ddcutil is widely used for it. Avoid writing to features you don't understand, because a wrong value can change settings in the monitor.</span><span lang="bn">ব্রাইটনেস ও কন্ট্রাস্ট দেখা ও বদলানো স্বাভাবিক ব্যবহার, আর এর জন্য ddcutil বহুল ব্যবহৃত। যে ফিচার বোঝেন না তাতে মান লিখবেন না, কারণ ভুল মান মনিটরের সেটিং বদলে দিতে পারে।</span></p></details>
+  </div>
+
+  <h2><span lang="en">Related guides</span><span lang="bn">আরও গাইড</span></h2>
+  <ul class="cards">
+    <li><a href="../external-monitor-brightness-ubuntu/"><b><span lang="en">Control external monitor brightness on Ubuntu</span><span lang="bn">Ubuntu-তে বাইরের মনিটরের ব্রাইটনেস নিয়ন্ত্রণ</span></b><span><span lang="en">Change real monitor brightness from the desktop.</span><span lang="bn">ডেস্কটপ থেকেই মনিটরের আসল ব্রাইটনেস বদলান।</span></span></a></li>
+    <li><a href="../brightness-keys-external-monitor/"><b><span lang="en">Laptop brightness keys don't dim your external monitor</span><span lang="bn">ল্যাপটপের ব্রাইটনেস কী বাইরের মনিটর কমায় না</span></b><span><span lang="en">Why the keys only move the laptop screen, and what to do.</span><span lang="bn">কী-গুলো কেন শুধু ল্যাপটপের স্ক্রিন বদলায় এবং কী করবেন।</span></span></a></li>
+    <li><a href="../linux-mint-external-monitor-brightness/"><b><span lang="en">External monitor brightness on Linux Mint (Cinnamon)</span><span lang="bn">Linux Mint (Cinnamon)-এ বাইরের মনিটরের ব্রাইটনেস</span></b><span><span lang="en">Brightness control for Mint's Cinnamon desktop.</span><span lang="bn">Mint-এর Cinnamon ডেস্কটপে ব্রাইটনেস নিয়ন্ত্রণ।</span></span></a></li>
+    <li><a href="../match-monitor-colours-linux/"><b><span lang="en">Match colours on two different monitors in Linux</span><span lang="bn">Linux-এ দুটি আলাদা মনিটরের রং মেলান</span></b><span><span lang="en">Make two screens look alike.</span><span lang="bn">দুটি স্ক্রিন দেখতে একরকম করুন।</span></span></a></li>
+  </ul>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.svg" alt="">Dimly</a>
+    <nav>
+      <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+      <a href="https://github.com/saikatnjm/dimly/releases"><span lang="en">Releases</span><span lang="bn">রিলিজ</span></a>
+      <a href="https://github.com/saikatnjm/dimly/issues"><span lang="en">Report a problem</span><span lang="bn">সমস্যা জানান</span></a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../guide.js"></script>
+<script src="../../signature.js" defer></script>
+</body>
+</html>

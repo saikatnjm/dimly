@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Mint external monitor brightness (Cinnamon) · Dimly</title>
+<meta name="description" content="Linux Mint's brightness applet and keys only change the laptop screen. Here is how to set external monitor brightness on Mint with ddcutil or a Cinnamon applet.">
+<link rel="canonical" href="https://saikatnjm.github.io/dimly/guides/linux-mint-external-monitor-brightness/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Dimly">
+<meta property="og:title" content="Linux Mint external monitor brightness (Cinnamon)">
+<meta property="og:description" content="Mint's brightness applet only changes the laptop screen. Set external monitor brightness with ddcutil or a Cinnamon applet.">
+<meta property="og:url" content="https://saikatnjm.github.io/dimly/guides/linux-mint-external-monitor-brightness/">
+<meta property="og:image" content="https://saikatnjm.github.io/dimly/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f6f4" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../guide.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "External monitor brightness on Linux Mint (Cinnamon)",
+  "description": "Linux Mint's brightness applet and keys only change the laptop screen. Here is how to set external monitor brightness on Mint with ddcutil or a Cinnamon applet.",
+  "url": "https://saikatnjm.github.io/dimly/guides/linux-mint-external-monitor-brightness/",
+  "image": "https://saikatnjm.github.io/dimly/og-image.jpg",
+  "datePublished": "2026-12-12",
+  "dateModified": "2026-12-12",
+  "inLanguage": ["en", "bn"],
+  "author": {"@type": "Person", "name": "Saikat Roy", "url": "https://saikatroy.netlify.app/"},
+  "publisher": {"@type": "Organization", "name": "Dimly", "url": "https://saikatnjm.github.io/dimly/"},
+  "about": {"@type": "SoftwareApplication", "name": "Dimly", "operatingSystem": "Linux", "applicationCategory": "UtilitiesApplication"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Dimly", "item": "https://saikatnjm.github.io/dimly/"},
+    {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://saikatnjm.github.io/dimly/guides/"},
+    {"@type": "ListItem", "position": 3, "name": "External monitor brightness on Linux Mint", "item": "https://saikatnjm.github.io/dimly/guides/linux-mint-external-monitor-brightness/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+  {"@type": "Question", "name": "Why doesn't the Mint brightness applet change my external monitor?", "acceptedAnswer": {"@type": "Answer", "text": "It only controls the laptop's built-in panel. An external monitor has its own backlight, and the only standard way to reach it from the computer is DDC/CI, which the applet doesn't use."}},
+  {"@type": "Question", "name": "Does ddcutil work on Linux Mint 21 and 22?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is in Mint's repositories, so sudo apt install ddcutil works. You also need the i2c-dev module loaded and your user in the i2c group."}},
+  {"@type": "Question", "name": "Can I use a blue light filter on an external monitor in Linux Mint?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Mint 22.1 and newer have a Night Light in Cinnamon's settings, and older Mint can use Redshift. Both tint the colours of every screen. Dimly's Warmth slider uses Night Light where it exists and tints the screens itself on X11 where it doesn't."}},
+  {"@type": "Question", "name": "Does the warmth slider work in Mint's Wayland session?", "acceptedAnswer": {"@type": "Answer", "text": "Not when the desktop has no Night Light. Dimly's own tint uses X11 gamma, so it needs an X11 session, which is Mint's default. Brightness and contrast over DDC/CI don't depend on X11 or Wayland."}},
+  {"@type": "Question", "name": "The Dimly applet isn't in my panel. How do I add it?", "acceptedAnswer": {"@type": "Answer", "text": "Dimly normally adds it to the panel itself. If it isn't there, right-click the panel, choose Applets, find Dimly in the list and click the plus button to add it."}},
+  {"@type": "Question", "name": "Do the laptop brightness keys change my external monitor on Mint?", "acceptedAnswer": {"@type": "Answer", "text": "Not automatically on Cinnamon yet. You can bind the commands dimly --up and dimly --down to keys in Mint's Keyboard settings."}}
+]}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.svg" alt="">Dimly</a>
+    <nav class="nav">
+      <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
+      <a href="../../#install"><span lang="en">Install</span><span lang="bn">ইনস্টল</span></a>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="bn" aria-pressed="false">বাংলা</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<article class="article">
+  <p class="crumbs"><a href="../../">Dimly</a> › <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a></p>
+  <p class="eyebrow"><span lang="en">Linux Mint guide</span><span lang="bn">Linux Mint গাইড</span></p>
+  <h1><span lang="en">External monitor brightness on Linux Mint (Cinnamon)</span><span lang="bn">Linux Mint-এ (Cinnamon) এক্সটার্নাল মনিটরের ব্রাইটনেস</span></h1>
+  <p class="lede"><span lang="en">For Mint users whose brightness applet and keys only touch the laptop screen. You'll learn why, how to fix it with ddcutil, and what to do about blue light.</span><span lang="bn">যাদের Mint-এর ব্রাইটনেস অ্যাপলেট আর কি শুধু ল্যাপটপের স্ক্রিনে কাজ করে, তাদের জন্য। কেন এমন হয়, ddcutil দিয়ে কীভাবে ঠিক করবেন, আর ব্লু লাইটের জন্য কী করবেন, সবই এখানে আছে।</span></p>
+  <p class="meta"><span lang="en">Updated 12 December 2026 · 6 min read</span><span lang="bn">হালনাগাদ: ১২ ডিসেম্বর ২০২৬ · ৬ মিনিটে পড়া</span></p>
+
+  <div class="answer">
+    <p><span lang="en"><strong>Short answer:</strong> Mint's brightness applet and keys only change the laptop's built-in panel. To change an external monitor's real backlight you need DDC/CI, which you can use through <code>ddcutil</code> in the terminal, or through a panel applet such as Dimly's.</span><span lang="bn"><strong>সংক্ষেপে:</strong> Mint-এর ব্রাইটনেস অ্যাপলেট আর কি শুধু ল্যাপটপের নিজের প্যানেল বদলায়। এক্সটার্নাল মনিটরের আসল ব্যাকলাইট বদলাতে DDC/CI লাগে। সেটা টার্মিনালে <code>ddcutil</code> দিয়ে, অথবা Dimly-র মতো কোনো প্যানেল অ্যাপলেট দিয়ে করা যায়।</span></p>
+  </div>
+
+  <h2><span lang="en">Why the Mint brightness controls skip your monitor</span><span lang="bn">Mint-এর ব্রাইটনেস কন্ট্রোল কেন আপনার মনিটর ছোঁয় না</span></h2>
+  <p><span lang="en">A laptop panel is wired to the computer, so the system can set its backlight directly. An external monitor is different. It has its own backlight and its own menu, and the computer can only reach it by sending DDC/CI messages over the HDMI, DisplayPort or VGA cable. Cinnamon's brightness applet and the keyboard brightness keys don't send those messages. So with a laptop plugged into a monitor, they move the laptop screen and nothing else.</span><span lang="bn">ল্যাপটপের প্যানেল কম্পিউটারের সাথেই জোড়া, তাই সিস্টেম সরাসরি তার ব্যাকলাইট ঠিক করতে পারে। এক্সটার্নাল মনিটর আলাদা। তার নিজের ব্যাকলাইট আর নিজের মেনু আছে, আর কম্পিউটার তাকে ধরতে পারে শুধু HDMI, DisplayPort বা VGA ক্যাবলের ওপর দিয়ে DDC/CI মেসেজ পাঠিয়ে। Cinnamon-এর ব্রাইটনেস অ্যাপলেট আর কিবোর্ডের ব্রাইটনেস কি এই মেসেজ পাঠায় না। তাই ল্যাপটপে মনিটর লাগানো থাকলে ওগুলো শুধু ল্যাপটপের স্ক্রিন বদলায়, আর কিছু না।</span></p>
+
+  <h2><span lang="en">The manual method: ddcutil on Mint</span><span lang="bn">নিজে করার উপায়: Mint-এ ddcutil</span></h2>
+  <p><span lang="en">This works on Linux Mint 21 and 22. First turn on DDC/CI in your monitor's own on-screen menu if it has that option, then install the tool and load the i2c module.</span><span lang="bn">এটা Linux Mint 21 আর 22-তে কাজ করে। আগে মনিটরের নিজের অন-স্ক্রিন মেনুতে DDC/CI অপশন থাকলে সেটা চালু করুন। তারপর টুলটা ইনস্টল করুন আর i2c মডিউল লোড করুন।</span></p>
+  <div class="cmd"><code>sudo apt install ddcutil</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <div class="cmd"><code>sudo modprobe i2c-dev</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">Now list your monitors.</span><span lang="bn">এবার মনিটরগুলোর তালিকা দেখুন।</span></p>
+  <div class="cmd"><code>sudo ddcutil detect</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">Brightness is feature code 10. Read it, then set it to a value from 0 to 100. Add <code>--display 2</code> (or another number from the detect list) if you have more than one monitor.</span><span lang="bn">ব্রাইটনেসের ফিচার কোড 10। আগে বর্তমান মান দেখুন, তারপর 0 থেকে 100-এর মধ্যে একটা মান দিন। একাধিক মনিটর থাকলে <code>--display 2</code> (বা detect তালিকার অন্য কোনো নম্বর) যোগ করুন।</span></p>
+  <div class="cmd"><code>sudo ddcutil getvcp 10</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <div class="cmd"><code>sudo ddcutil setvcp 10 40</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">To skip <code>sudo</code>, add yourself to the i2c group, then log out and back in. Installing ddcutil also installs i2c-tools, which creates that group.</span><span lang="bn"><code>sudo</code> ছাড়া চালাতে নিজেকে i2c গ্রুপে যোগ করুন, তারপর একবার লগ আউট করে আবার ঢুকুন। ddcutil ইনস্টল করলে i2c-tools-ও আসে, আর সেটাই গ্রুপটা বানিয়ে দেয়।</span></p>
+  <div class="cmd"><code>sudo usermod -aG i2c $USER</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">If <code>detect</code> finds nothing, or you get a permission error, see <a href="../ddcutil-no-displays-found/">Fix ddcutil "No displays found" and i2c permission errors</a>. Typing these commands every time gets old, which is why people look for an applet.</span><span lang="bn"><code>detect</code> কিছু না পেলে বা পারমিশন এরর এলে <a href="../ddcutil-no-displays-found/">ddcutil "No displays found" আর i2c পারমিশন এরর ঠিক করুন</a> গাইডটা দেখুন। প্রতিবার এই কমান্ড লেখা বিরক্তিকর, তাই অনেকে অ্যাপলেট খোঁজেন।</span></p>
+
+  <h2><span lang="en">Existing Cinnamon applets</span><span lang="bn">Cinnamon-এর আগে থেকে থাকা অ্যাপলেট</span></h2>
+  <p><span lang="en">Cinnamon Spices has a few DDC brightness applets. They can work, but they tend to be fiddly. Many want you to set up ddcutil and i2c access by hand first, and some need a manual refresh when you plug in a monitor. If you like to tinker, they are worth a try.</span><span lang="bn">Cinnamon Spices-এ কয়েকটা DDC ব্রাইটনেস অ্যাপলেট আছে। কাজ করে, তবে সেটআপ একটু ঝামেলার। অনেকগুলোতে আগে হাতে ddcutil আর i2c অ্যাক্সেস ঠিক করতে হয়, আর কোনো কোনোটায় মনিটর লাগালে নিজে রিফ্রেশ করতে হয়। ঘাঁটাঘাঁটি করতে ভালো লাগলে চেষ্টা করে দেখতে পারেন।</span></p>
+
+  <h2><span lang="en">Blue light on Mint: Night Light and Redshift</span><span lang="bn">Mint-এ ব্লু লাইট: Night Light আর Redshift</span></h2>
+  <p><span lang="en">Warmth is a separate thing from brightness. It tints the colours so the screen looks more orange at night. Linux Mint 22.1 and newer have a Night Light built into Cinnamon, in the system settings. Older Mint relied on Redshift, which you install and set up yourself. Both tint every screen, including external ones. Neither changes the monitor's backlight.</span><span lang="bn">ওয়ার্মথ আর ব্রাইটনেস আলাদা জিনিস। ওয়ার্মথ রঙে কমলার ছোঁয়া এনে রাতে স্ক্রিনকে আরামদায়ক করে। Linux Mint 22.1 আর তার পরের ভার্সনে Cinnamon-এর সিস্টেম সেটিংসে নিজস্ব Night Light আছে। পুরোনো Mint-এ লোকে Redshift ব্যবহার করত, যেটা নিজে ইনস্টল আর সেটআপ করতে হয়। দুটোই এক্সটার্নাল স্ক্রিনসহ সব স্ক্রিনে রঙ বদলায়। কোনোটাই মনিটরের ব্যাকলাইট বদলায় না।</span></p>
+
+  <section class="try">
+    <h2><span lang="en">The easy way: Dimly</span><span lang="bn">সহজ উপায়: Dimly</span></h2>
+    <p><span lang="en">Dimly is a free panel applet for Cinnamon with Brightness, Contrast and Warmth sliders, plus Day, Evening, Night and Max presets. Brightness and contrast change the monitor's real backlight over DDC/CI. Warmth uses Night Light where your Mint has one. Where it doesn't, Dimly tints the screens itself using X11 gamma, so warmth still works, but not in Mint's experimental Wayland session. A schedule can switch presets at set times. After installing, Dimly adds its applet to the panel for you. If it isn't there, right-click the panel, choose Applets and add Dimly. Log out and in once so the i2c access takes effect.</span><span lang="bn">Dimly Cinnamon-এর জন্য একটা ফ্রি প্যানেল অ্যাপলেট। এতে Brightness, Contrast আর Warmth স্লাইডার আছে, সাথে Day, Evening, Night আর Max প্রিসেট। ব্রাইটনেস আর কনট্রাস্ট DDC/CI দিয়ে মনিটরের আসল ব্যাকলাইট বদলায়। আপনার Mint-এ Night Light থাকলে ওয়ার্মথ সেটাই ব্যবহার করে। না থাকলে Dimly নিজেই X11 gamma দিয়ে স্ক্রিনে রঙ বসায়, তাই ওয়ার্মথ তখনও কাজ করে। তবে Mint-এর পরীক্ষামূলক Wayland সেশনে নয়। শিডিউল দিলে নির্দিষ্ট সময়ে প্রিসেট নিজে বদলে যায়। ইনস্টলের পর Dimly নিজেই প্যানেলে অ্যাপলেট যোগ করে। না দেখলে প্যানেলে রাইট-ক্লিক করে Applets-এ গিয়ে Dimly যোগ করুন। i2c অ্যাক্সেস চালু হতে একবার লগ আউট করে আবার ঢুকুন।</span></p>
+    <div class="actions">
+      <a class="btn" download href="https://github.com/saikatnjm/dimly/releases/latest/download/dimly_latest_all.deb"><span lang="en">Download Dimly (.deb)</span><span lang="bn">Dimly ডাউনলোড (.deb)</span></a>
+      <a class="btn" href="../../"><span lang="en">See how it works</span><span lang="bn">কীভাবে কাজ করে দেখুন</span></a>
+    </div>
+  </section>
+  <p><span lang="en">Install from the folder where you saved it:</span><span lang="bn">ফাইলটা যে ফোল্ডারে সেভ করেছেন সেখান থেকে ইনস্টল করুন:</span></p>
+  <div class="cmd"><code>sudo apt install ./dimly_latest_all.deb</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">Honest limits: a USB-C dock or DisplayLink adapter often doesn't pass DDC/CI, and the monitor's DDC/CI option must be on. On Cinnamon, laptop key sync isn't automatic yet. Bind <code>dimly --up</code> and <code>dimly --down</code> to keys in Mint's Keyboard settings instead.</span><span lang="bn">সীমাবদ্ধতা: USB-C ডক বা DisplayLink অ্যাডাপ্টার অনেক সময় DDC/CI পাস করে না, আর মনিটরের DDC/CI অপশন চালু থাকতে হবে। Cinnamon-এ ল্যাপটপের কি-র সাথে সিঙ্ক এখনো নিজে থেকে হয় না। তার বদলে Mint-এর Keyboard সেটিংসে <code>dimly --up</code> আর <code>dimly --down</code> কমান্ড দুটো দুটো কি-তে বসিয়ে নিন।</span></p>
+
+  <h2><span lang="en">Questions</span><span lang="bn">প্রশ্নোত্তর</span></h2>
+  <div class="faq">
+    <details><summary><span lang="en">Why doesn't the Mint brightness applet change my external monitor?</span><span lang="bn">Mint-এর ব্রাইটনেস অ্যাপলেট কেন আমার এক্সটার্নাল মনিটর বদলায় না?</span></summary><p><span lang="en">It only controls the laptop's built-in panel. An external monitor has its own backlight, and the only standard way to reach it from the computer is DDC/CI, which the applet doesn't use.</span><span lang="bn">ওটা শুধু ল্যাপটপের নিজের প্যানেল চালায়। এক্সটার্নাল মনিটরের নিজস্ব ব্যাকলাইট আছে, আর কম্পিউটার থেকে তাকে ধরার একমাত্র প্রচলিত উপায় DDC/CI, যেটা অ্যাপলেট ব্যবহার করে না।</span></p></details>
+    <details><summary><span lang="en">Does ddcutil work on Linux Mint 21 and 22?</span><span lang="bn">Linux Mint 21 আর 22-তে কি ddcutil কাজ করে?</span></summary><p><span lang="en">Yes. It is in Mint's repositories, so sudo apt install ddcutil works. You also need the i2c-dev module loaded and your user in the i2c group.</span><span lang="bn">হ্যাঁ। এটা Mint-এর রিপোজিটরিতেই আছে, তাই sudo apt install ddcutil চলে। সাথে i2c-dev মডিউল লোড থাকতে হবে আর আপনার ইউজার i2c গ্রুপে থাকতে হবে।</span></p></details>
+    <details><summary><span lang="en">Can I use a blue light filter on an external monitor in Linux Mint?</span><span lang="bn">Linux Mint-এ এক্সটার্নাল মনিটরে কি ব্লু লাইট ফিল্টার চালানো যায়?</span></summary><p><span lang="en">Yes. Mint 22.1 and newer have a Night Light in Cinnamon's settings, and older Mint can use Redshift. Both tint the colours of every screen. Dimly's Warmth slider uses Night Light where it exists and tints the screens itself on X11 where it doesn't.</span><span lang="bn">হ্যাঁ। Mint 22.1 আর তার পরের ভার্সনে Cinnamon-এর সেটিংসে Night Light আছে, আর পুরোনো Mint-এ Redshift চালানো যায়। দুটোই সব স্ক্রিনের রঙ বদলায়। Dimly-র Warmth স্লাইডার Night Light থাকলে সেটা ব্যবহার করে, না থাকলে X11-এ নিজেই স্ক্রিনে রঙ বসায়।</span></p></details>
+    <details><summary><span lang="en">Does the warmth slider work in Mint's Wayland session?</span><span lang="bn">Mint-এর Wayland সেশনে কি ওয়ার্মথ স্লাইডার কাজ করে?</span></summary><p><span lang="en">Not when the desktop has no Night Light. Dimly's own tint uses X11 gamma, so it needs an X11 session, which is Mint's default. Brightness and contrast over DDC/CI don't depend on X11 or Wayland.</span><span lang="bn">ডেস্কটপে Night Light না থাকলে কাজ করে না। Dimly-র নিজের রঙ বসানো X11 gamma ব্যবহার করে, তাই X11 সেশন লাগে, যেটা Mint-এর ডিফল্ট। DDC/CI দিয়ে ব্রাইটনেস আর কনট্রাস্ট X11 বা Wayland-এর ওপর নির্ভর করে না।</span></p></details>
+    <details><summary><span lang="en">The Dimly applet isn't in my panel. How do I add it?</span><span lang="bn">Dimly অ্যাপলেট আমার প্যানেলে নেই। কীভাবে যোগ করব?</span></summary><p><span lang="en">Dimly normally adds it to the panel itself. If it isn't there, right-click the panel, choose Applets, find Dimly in the list and click the plus button to add it.</span><span lang="bn">সাধারণত Dimly নিজেই প্যানেলে যোগ করে নেয়। না থাকলে প্যানেলে রাইট-ক্লিক করুন, Applets বেছে নিন, তালিকায় Dimly খুঁজে প্লাস বাটনে ক্লিক করে যোগ করুন।</span></p></details>
+    <details><summary><span lang="en">Do the laptop brightness keys change my external monitor on Mint?</span><span lang="bn">Mint-এ ল্যাপটপের ব্রাইটনেস কি দিয়ে কি এক্সটার্নাল মনিটরও বদলায়?</span></summary><p><span lang="en">Not automatically on Cinnamon yet. You can bind the commands dimly --up and dimly --down to keys in Mint's Keyboard settings.</span><span lang="bn">Cinnamon-এ এখনো নিজে থেকে হয় না। Mint-এর Keyboard সেটিংসে dimly --up আর dimly --down কমান্ড দুটো কি-তে বসিয়ে নিতে পারেন।</span></p></details>
+  </div>
+
+  <h2><span lang="en">Related guides</span><span lang="bn">আরও গাইড</span></h2>
+  <ul class="cards">
+    <li><a href="../external-monitor-brightness-ubuntu/"><b><span lang="en">Control external monitor brightness on Ubuntu</span><span lang="bn">Ubuntu-তে এক্সটার্নাল মনিটরের ব্রাইটনেস নিয়ন্ত্রণ</span></b><span><span lang="en">The same problem on GNOME.</span><span lang="bn">GNOME-এ একই সমস্যা।</span></span></a></li>
+    <li><a href="../brightness-keys-external-monitor/"><b><span lang="en">Laptop brightness keys don't dim your external monitor</span><span lang="bn">ল্যাপটপের ব্রাইটনেস কি এক্সটার্নাল মনিটর কমায় না</span></b><span><span lang="en">Why the keys skip the monitor.</span><span lang="bn">কি-গুলো কেন মনিটর ছোঁয় না।</span></span></a></li>
+    <li><a href="../ddcutil-no-displays-found/"><b><span lang="en">Fix ddcutil "No displays found" and i2c permission errors</span><span lang="bn">ddcutil "No displays found" আর i2c পারমিশন এরর ঠিক করুন</span></b><span><span lang="en">When detect shows nothing.</span><span lang="bn">detect কিছু না দেখালে।</span></span></a></li>
+    <li><a href="../match-monitor-colours-linux/"><b><span lang="en">Match colours on two different monitors in Linux</span><span lang="bn">Linux-এ দুটো আলাদা মনিটরের রঙ মেলান</span></b><span><span lang="en">Make two screens look the same.</span><span lang="bn">দুই স্ক্রিন একই রকম দেখান।</span></span></a></li>
+  </ul>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.svg" alt="">Dimly</a>
+    <nav>
+      <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+      <a href="https://github.com/saikatnjm/dimly/releases"><span lang="en">Releases</span><span lang="bn">রিলিজ</span></a>
+      <a href="https://github.com/saikatnjm/dimly/issues"><span lang="en">Report a problem</span><span lang="bn">সমস্যা জানান</span></a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../guide.js"></script>
+<script src="../../signature.js" defer></script>
+</body>
+</html>

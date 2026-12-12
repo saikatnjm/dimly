@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://saikatnjm.github.io/dimly/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://saikatnjm.github.io/dimly/guides/</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://saikatnjm.github.io/dimly/guides/external-monitor-brightness-ubuntu/</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://saikatnjm.github.io/dimly/guides/brightness-keys-external-monitor/</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://saikatnjm.github.io/dimly/guides/ddcutil-no-displays-found/</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://saikatnjm.github.io/dimly/guides/linux-mint-external-monitor-brightness/</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://saikatnjm.github.io/dimly/guides/match-monitor-colours-linux/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
 </urlset>

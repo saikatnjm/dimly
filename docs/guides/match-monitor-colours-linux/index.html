@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match colours on two monitors in Linux · Dimly</title>
+<meta name="description" content="Second monitor looks bluer or warmer than your laptop? Match the white point with ddcutil RGB gain or a colour balance slider on Ubuntu and Linux Mint.">
+<link rel="canonical" href="https://saikatnjm.github.io/dimly/guides/match-monitor-colours-linux/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Dimly">
+<meta property="og:title" content="Match colours on two monitors in Linux">
+<meta property="og:description" content="Make a second monitor and a laptop screen look closer in colour on Ubuntu and Linux Mint, by hand with ddcutil or with one slider.">
+<meta property="og:url" content="https://saikatnjm.github.io/dimly/guides/match-monitor-colours-linux/">
+<meta property="og:image" content="https://saikatnjm.github.io/dimly/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f6f4" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../guide.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Match colours on two different monitors in Linux",
+  "description": "Second monitor looks bluer or warmer than your laptop? Match the white point with ddcutil RGB gain or a colour balance slider on Ubuntu and Linux Mint.",
+  "url": "https://saikatnjm.github.io/dimly/guides/match-monitor-colours-linux/",
+  "image": "https://saikatnjm.github.io/dimly/og-image.jpg",
+  "datePublished": "2026-12-12",
+  "dateModified": "2026-12-12",
+  "inLanguage": ["en", "bn"],
+  "author": {"@type": "Person", "name": "Saikat Roy", "url": "https://saikatroy.netlify.app/"},
+  "publisher": {"@type": "Organization", "name": "Dimly", "url": "https://saikatnjm.github.io/dimly/"},
+  "about": {"@type": "SoftwareApplication", "name": "Dimly", "operatingSystem": "Linux", "applicationCategory": "UtilitiesApplication"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Dimly", "item": "https://saikatnjm.github.io/dimly/"},
+    {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://saikatnjm.github.io/dimly/guides/"},
+    {"@type": "ListItem", "position": 3, "name": "Match colours on two monitors", "item": "https://saikatnjm.github.io/dimly/guides/match-monitor-colours-linux/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+  {"@type": "Question", "name": "Why does my second monitor look bluer than my laptop?", "acceptedAnswer": {"@type": "Answer", "text": "Different panels have different white points, backlights and ages. A cooler white looks blue next to a warmer one. Also check brightness first: a dimmer screen looks greyer and bluer, so raise the dimmer one before you touch any colour setting."}},
+  {"@type": "Question", "name": "Can I make two monitors match exactly?", "acceptedAnswer": {"@type": "Answer", "text": "No. You can match the white point, which is the biggest difference you notice. Panel type, gamut and viewing angle still differ, so saturated colours and shadows will not be identical."}},
+  {"@type": "Question", "name": "Why does ddcutil say the colour preset or gain does nothing?", "acceptedAnswer": {"@type": "Answer", "text": "Many monitors ignore red, green and blue gain unless the colour mode is set to User (sometimes called User 1 or Custom). Some also list presets in the capabilities that they refuse when you set them. Switch to the User mode on the monitor first, then try again."}},
+  {"@type": "Question", "name": "Can I change the colours of my laptop screen the same way?", "acceptedAnswer": {"@type": "Answer", "text": "No. Laptop panels do not use DDC/CI, so there are no gain controls to set. Adjust the external monitor to meet the laptop, and set the laptop to the brightness you actually use."}},
+  {"@type": "Question", "name": "Do I need an ICC profile or a colorimeter?", "acceptedAnswer": {"@type": "Answer", "text": "Only if you need accurate colour, for photo or print work. A profile made with a colorimeter and software like DisplayCAL or ArgyllCMS, loaded in Settings, Color, is the proper way. Without a colorimeter, adjusting the gains by eye is simpler and safer."}},
+  {"@type": "Question", "name": "Will a factory reset undo my colour match in Dimly?", "acceptedAnswer": {"@type": "Answer", "text": "No. Dimly's Factory reset keeps your colour mode, your red, green and blue gains, and your brightness and contrast. The Reset button next to the colour balance slider puts the balance back to the middle."}}
+]}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.svg" alt="">Dimly</a>
+    <nav class="nav">
+      <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
+      <a href="../../#install"><span lang="en">Install</span><span lang="bn">ইনস্টল</span></a>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="bn" aria-pressed="false">বাংলা</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<article class="article">
+  <p class="crumbs"><a href="../../">Dimly</a> › <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a></p>
+  <p class="eyebrow"><span lang="en">Ubuntu and Linux Mint guide</span><span lang="bn">Ubuntu ও Linux Mint গাইড</span></p>
+  <h1><span lang="en">Match colours on two different monitors in Linux</span><span lang="bn">Linux-এ দুটি আলাদা মনিটরের রং মেলান</span></h1>
+  <p class="lede"><span lang="en">One screen looks bluer or yellower than the other. Here is what you can fix, what you can't, and how to do it with ddcutil or one slider.</span><span lang="bn">একটা স্ক্রিন অন্যটার চেয়ে বেশি নীলচে বা হলদে দেখাচ্ছে। কী ঠিক করা যায়, কী যায় না, আর ddcutil বা একটি স্লাইডার দিয়ে কীভাবে করবেন, সেটাই এখানে।</span></p>
+  <p class="meta"><span lang="en">Updated 12 December 2026 · 6 min read</span><span lang="bn">হালনাগাদ: ১২ ডিসেম্বর ২০২৬ · ৬ মিনিটে পড়া</span></p>
+
+  <div class="answer">
+    <p><span lang="en"><strong>Short answer:</strong> two different monitors will never match perfectly, but you can match their white point, which is the difference you notice most. Match brightness first, then nudge the monitor's red and blue gain in small opposite steps with <code>ddcutil</code>, or use one cooler-to-warmer slider.</span><span lang="bn"><strong>সংক্ষেপে:</strong> দুটি আলাদা মনিটর কখনোই পুরোপুরি মিলবে না, কিন্তু সাদা রং (white point) মেলানো যায়, আর সেটাই সবচেয়ে চোখে পড়ে। আগে ব্রাইটনেস মেলান, তারপর <code>ddcutil</code> দিয়ে মনিটরের red ও blue gain উল্টো দিকে অল্প অল্প করে সরান, অথবা একটি ঠান্ডা-থেকে-গরম স্লাইডার ব্যবহার করুন।</span></p>
+  </div>
+
+  <h2><span lang="en">Why two monitors never match perfectly</span><span lang="bn">দুটি মনিটর কেন পুরোপুরি মেলে না</span></h2>
+  <p><span lang="en">Every screen is a little different. The panel type (IPS, VA, TN), the backlight, the range of colours it can show (its gamut), how it looks from the side, and even its age all change the picture. A five-year-old monitor has a tired backlight, and a new laptop panel does not.</span><span lang="bn">প্রতিটি স্ক্রিন একটু আলাদা। প্যানেলের ধরন (IPS, VA, TN), ব্যাকলাইট, কতটা রং দেখাতে পারে (gamut), পাশ থেকে কেমন দেখায়, এমনকি বয়সও ছবিকে বদলে দেয়। পাঁচ বছরের পুরনো মনিটরের ব্যাকলাইট ক্লান্ত হয়ে যায়, নতুন ল্যাপটপ প্যানেলের তা হয় না।</span></p>
+  <p><span lang="en">What you <em>can</em> match is the white point: how warm or cool white looks. Whites that differ are the thing your eye catches first. Saturated reds and greens, and dark shadows, will still differ. That is fine.</span><span lang="bn">যা <em>মেলানো যায়</em> তা হলো white point, অর্থাৎ সাদা কতটা গরম বা ঠান্ডা দেখায়। সাদা আলাদা হলে চোখে সবার আগে সেটাই লাগে। গাঢ় লাল-সবুজ আর অন্ধকার অংশ তবু কিছুটা আলাদা থাকবে। তাতে সমস্যা নেই।</span></p>
+
+  <h2><span lang="en">Step 1: match brightness first</span><span lang="bn">ধাপ ১: আগে ব্রাইটনেস মেলান</span></h2>
+  <p><span lang="en">This is the trap. A dimmer white looks greyer and bluer, so a screen can look cold only because it is darker. Set both screens to a similar brightness before you change any colour. Sit straight in front of each one when you compare, because colours shift when you look at an angle, especially on a laptop. If the monitor brightness is the problem, see <a href="../external-monitor-brightness-ubuntu/">how to control external monitor brightness on Ubuntu</a>.</span><span lang="bn">এখানেই ভুল হয়। কম আলোর সাদা বেশি ধূসর ও নীলচে দেখায়, তাই একটা স্ক্রিন শুধু আলো কম বলেই ঠান্ডা লাগতে পারে। রং ছোঁয়ার আগে দুটো স্ক্রিনের ব্রাইটনেস কাছাকাছি করুন। তুলনা করার সময় প্রতিটির সামনে সোজা হয়ে বসুন, কারণ কোণ থেকে দেখলে রং বদলে যায়, বিশেষ করে ল্যাপটপে। মনিটরের ব্রাইটনেসই সমস্যা হলে <a href="../external-monitor-brightness-ubuntu/">Ubuntu-তে এক্সটার্নাল মনিটরের ব্রাইটনেস নিয়ন্ত্রণ</a> দেখুন।</span></p>
+
+  <h2><span lang="en">Step 2: adjust red and blue with ddcutil</span><span lang="bn">ধাপ ২: ddcutil দিয়ে red ও blue ঠিক করুন</span></h2>
+  <p><span lang="en">Most external monitors let you change colour over DDC/CI. Install ddcutil and make sure it can see your monitor (if it says "No displays found", read <a href="../ddcutil-no-displays-found/">this fix</a>). Then list what the monitor supports.</span><span lang="bn">বেশিরভাগ এক্সটার্নাল মনিটরে DDC/CI দিয়ে রং বদলানো যায়। ddcutil ইনস্টল করুন এবং দেখুন সেটা মনিটর চিনতে পারছে কি না (&quot;No displays found&quot; এলে <a href="../ddcutil-no-displays-found/">এই সমাধান</a> পড়ুন)। তারপর মনিটর কী কী সাপোর্ট করে তা দেখুন।</span></p>
+  <div class="cmd"><code>sudo apt install ddcutil</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <div class="cmd"><code>ddcutil capabilities</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">In the output, look for these features:</span><span lang="bn">আউটপুটে এই ফিচারগুলো খুঁজুন:</span></p>
+  <div class="table"><table>
+    <thead><tr><th><span lang="en">Code</span><span lang="bn">কোড</span></th><th><span lang="en">What it is</span><span lang="bn">এটা কী</span></th></tr></thead>
+    <tbody>
+      <tr><td><code>0x14</code></td><td><span lang="en">Colour preset (for example sRGB, 6500 K, User)</span><span lang="bn">কালার প্রিসেট (যেমন sRGB, 6500 K, User)</span></td></tr>
+      <tr><td><code>0x16</code></td><td><span lang="en">Red gain</span><span lang="bn">Red gain</span></td></tr>
+      <tr><td><code>0x18</code></td><td><span lang="en">Green gain</span><span lang="bn">Green gain</span></td></tr>
+      <tr><td><code>0x1A</code></td><td><span lang="en">Blue gain</span><span lang="bn">Blue gain</span></td></tr>
+    </tbody>
+  </table></div>
+  <p><span lang="en">Read the current gains:</span><span lang="bn">এখনকার gain পড়ুন:</span></p>
+  <div class="cmd"><code>for c in 16 18 1a; do ddcutil getvcp $c; done</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <pre class="out">VCP code 0x16 (Video gain: Red):   current value =    50, max value =   100
+VCP code 0x18 (Video gain: Green): current value =    58, max value =   100
+VCP code 0x1a (Video gain: Blue):  current value =    62, max value =   100</pre>
+  <p><span lang="en">Write down these numbers first, so you can go back. Then change red and blue in small opposite steps. To make the screen less yellow, lower red a little and raise blue a little. To make it less blue, do the reverse.</span><span lang="bn">আগে এই সংখ্যাগুলো লিখে রাখুন, যাতে ফিরে যেতে পারেন। তারপর red ও blue উল্টো দিকে অল্প অল্প করে বদলান। স্ক্রিন কম হলদে করতে red একটু কমান আর blue একটু বাড়ান। কম নীলচে করতে উল্টোটা করুন।</span></p>
+  <div class="cmd"><code>ddcutil setvcp 16 48 &amp;&amp; ddcutil setvcp 1a 66</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">Two things often get in the way. Many monitors ignore the gains unless the colour mode (<code>0x14</code>) is set to a User mode, so switch to it first, in the monitor's menu or with <code>ddcutil setvcp 14 &lt;value&gt;</code> using the value shown for "User" in the capabilities. And some monitors list presets that they then refuse to switch to. If a value does nothing, that is the monitor, not you.</span><span lang="bn">দুটি জিনিস প্রায়ই বাধা দেয়। অনেক মনিটর কালার মোড (<code>0x14</code>) User মোডে না থাকলে gain মানে না, তাই আগে সেটাতে যান, মনিটরের মেনু থেকে অথবা capabilities-এ &quot;User&quot;-এর পাশে দেখানো মান দিয়ে <code>ddcutil setvcp 14 &lt;value&gt;</code> চালিয়ে। আবার কিছু মনিটর এমন প্রিসেট দেখায় যেখানে গেলে তা নিতে অস্বীকার করে। কোনো মান কাজ না করলে দোষ মনিটরের, আপনার নয়।</span></p>
+
+  <h3><span lang="en">A real example</span><span lang="bn">একটি বাস্তব উদাহরণ</span></h3>
+  <p><span lang="en">An LG monitor sat next to a laptop. At its 6500 K preset it looked yellower than the laptop. In its User mode it looked white, and now the laptop looked bluer. Red 50 and blue 62 were the starting point. Going to red 46 and blue 70 overshot. Red 48 and blue 66 was close. The rest of the gap closed after raising the laptop's brightness and facing it straight on. So the last step was not a colour setting at all.</span><span lang="bn">একটা LG মনিটর ল্যাপটপের পাশে ছিল। 6500 K প্রিসেটে সেটা ল্যাপটপের চেয়ে হলদে লাগছিল। User মোডে সেটা সাদা দেখাল, কিন্তু তখন ল্যাপটপটা বেশি নীলচে লাগল। শুরুর মান ছিল red 50 আর blue 62। red 46 ও blue 70 করলে বেশি হয়ে গেল। red 48 ও blue 66 অনেকটা কাছাকাছি হলো। বাকি ফারাক মিটল ল্যাপটপের ব্রাইটনেস বাড়িয়ে আর সোজা হয়ে তাকিয়ে। অর্থাৎ শেষ ধাপটা কোনো রঙের সেটিং-ই ছিল না।</span></p>
+
+  <h2><span lang="en">The laptop screen can't be adjusted this way</span><span lang="bn">ল্যাপটপের স্ক্রিনে এভাবে বদলানো যায় না</span></h2>
+  <p><span lang="en">Laptop panels do not use DDC/CI, so there are no gain controls to change. Always adjust the monitor to meet the laptop, not the other way round. Set the laptop to the brightness you really use, then match the monitor to it.</span><span lang="bn">ল্যাপটপের প্যানেল DDC/CI ব্যবহার করে না, তাই বদলানোর মতো gain নেই। সবসময় মনিটরকে ল্যাপটপের কাছাকাছি আনুন, উল্টোটা নয়। ল্যাপটপে যে ব্রাইটনেসে আসলে কাজ করেন সেটা রাখুন, তারপর মনিটর তার সঙ্গে মেলান।</span></p>
+
+  <h2><span lang="en">ICC profiles: only with a colorimeter</span><span lang="bn">ICC প্রোফাইল: শুধু colorimeter থাকলে</span></h2>
+  <p><span lang="en">In Settings → Color you can load an ICC profile for each screen. A profile only helps if it was measured from your actual screen with a colorimeter, using software such as DisplayCAL or ArgyllCMS. Without that device, downloaded profiles are guesses. For most people who just want two screens to look alike, the gain method above is simpler.</span><span lang="bn">Settings → Color-এ প্রতিটি স্ক্রিনের জন্য ICC প্রোফাইল লোড করা যায়। প্রোফাইল তখনই কাজে লাগে যখন DisplayCAL বা ArgyllCMS-এর মতো সফটওয়্যার আর colorimeter দিয়ে আপনার নিজের স্ক্রিন মেপে বানানো হয়। ওই যন্ত্র ছাড়া ডাউনলোড করা প্রোফাইল আন্দাজমাত্র। যাঁরা শুধু দুটি স্ক্রিন কাছাকাছি দেখতে চান, তাঁদের জন্য উপরের gain পদ্ধতিই সহজ।</span></p>
+
+  <section class="try">
+    <h2><span lang="en">The easy way: Dimly</span><span lang="bn">সহজ উপায়: Dimly</span></h2>
+    <p><span lang="en">Dimly gives each monitor a colour balance slider, from cooler to warmer. It moves red and blue in opposite directions from that monitor's own values, so different brands each keep their own base. If the monitor has a User mode, Dimly switches to it for you, and Reset puts the balance back in the middle. Dimly's Factory reset keeps your colours. It is free and open source.</span><span lang="bn">Dimly প্রতিটি মনিটরের জন্য ঠান্ডা থেকে গরমের একটি colour balance স্লাইডার দেয়। এটা ওই মনিটরের নিজের মান থেকে red ও blue উল্টো দিকে সরায়, তাই আলাদা ব্র্যান্ডের মনিটর প্রত্যেকে নিজের মতো ভিত্তি রাখে। মনিটরে User মোড থাকলে Dimly নিজেই সেটাতে যায়, আর Reset দিলে balance মাঝখানে ফিরে আসে। Dimly-র Factory reset আপনার রং রেখে দেয়। এটি বিনামূল্যে ও ওপেন সোর্স।</span></p>
+    <div class="actions">
+      <a class="btn" download href="https://github.com/saikatnjm/dimly/releases/latest/download/dimly_latest_all.deb"><span lang="en">Download Dimly (.deb)</span><span lang="bn">Dimly ডাউনলোড (.deb)</span></a>
+      <a class="btn" href="../../"><span lang="en">See how it works</span><span lang="bn">কীভাবে কাজ করে দেখুন</span></a>
+    </div>
+  </section>
+
+  <h2><span lang="en">Questions</span><span lang="bn">প্রশ্নোত্তর</span></h2>
+  <div class="faq">
+    <details><summary><span lang="en">Why does my second monitor look bluer than my laptop?</span><span lang="bn">আমার দ্বিতীয় মনিটর ল্যাপটপের চেয়ে বেশি নীলচে লাগছে কেন?</span></summary><p><span lang="en">Different panels have different white points, backlights and ages. A cooler white looks blue next to a warmer one. Also check brightness first: a dimmer screen looks greyer and bluer, so raise the dimmer one before you touch any colour setting.</span><span lang="bn">আলাদা প্যানেলের white point, ব্যাকলাইট ও বয়স আলাদা। গরম সাদার পাশে ঠান্ডা সাদা নীলচে লাগে। আগে ব্রাইটনেসও দেখুন: কম আলোর স্ক্রিন বেশি ধূসর ও নীলচে দেখায়, তাই কোনো রং বদলানোর আগে কম আলোর স্ক্রিনটার ব্রাইটনেস বাড়ান।</span></p></details>
+    <details><summary><span lang="en">Can I make two monitors match exactly?</span><span lang="bn">দুটি মনিটর কি হুবহু মেলানো যায়?</span></summary><p><span lang="en">No. You can match the white point, which is the biggest difference you notice. Panel type, gamut and viewing angle still differ, so saturated colours and shadows will not be identical.</span><span lang="bn">না। white point মেলানো যায়, আর সেটাই সবচেয়ে চোখে পড়ে। প্যানেলের ধরন, gamut ও দেখার কোণ তবু আলাদা থাকে, তাই গাঢ় রং ও অন্ধকার অংশ একই হবে না।</span></p></details>
+    <details><summary><span lang="en">Why does ddcutil say the colour preset or gain does nothing?</span><span lang="bn">ddcutil-এ কালার প্রিসেট বা gain বদলালে কিছু হয় না কেন?</span></summary><p><span lang="en">Many monitors ignore red, green and blue gain unless the colour mode is set to User (sometimes called User 1 or Custom). Some also list presets in the capabilities that they refuse when you set them. Switch to the User mode on the monitor first, then try again.</span><span lang="bn">অনেক মনিটর কালার মোড User (কখনো User 1 বা Custom) না হলে red, green, blue gain মানে না। কিছু মনিটর capabilities-এ প্রিসেট দেখায় কিন্তু সেট করতে গেলে নেয় না। আগে মনিটরে User মোড চালু করুন, তারপর আবার চেষ্টা করুন।</span></p></details>
+    <details><summary><span lang="en">Can I change the colours of my laptop screen the same way?</span><span lang="bn">ল্যাপটপের স্ক্রিনের রংও কি একই ভাবে বদলানো যায়?</span></summary><p><span lang="en">No. Laptop panels do not use DDC/CI, so there are no gain controls to set. Adjust the external monitor to meet the laptop, and set the laptop to the brightness you actually use.</span><span lang="bn">না। ল্যাপটপের প্যানেল DDC/CI ব্যবহার করে না, তাই সেট করার মতো gain নেই। এক্সটার্নাল মনিটরকে ল্যাপটপের কাছাকাছি আনুন, আর ল্যাপটপে যে ব্রাইটনেসে সত্যিই কাজ করেন সেটা রাখুন।</span></p></details>
+    <details><summary><span lang="en">Do I need an ICC profile or a colorimeter?</span><span lang="bn">ICC প্রোফাইল বা colorimeter কি লাগবে?</span></summary><p><span lang="en">Only if you need accurate colour, for photo or print work. A profile made with a colorimeter and software like DisplayCAL or ArgyllCMS, loaded in Settings, Color, is the proper way. Without a colorimeter, adjusting the gains by eye is simpler and safer.</span><span lang="bn">শুধু তখনই, যখন ছবি বা প্রিন্টের কাজের জন্য নির্ভুল রং দরকার। DisplayCAL বা ArgyllCMS-এর মতো সফটওয়্যার ও colorimeter দিয়ে বানানো প্রোফাইল Settings → Color-এ লোড করাই সঠিক পথ। colorimeter ছাড়া চোখে দেখে gain ঠিক করা সহজ ও নিরাপদ।</span></p></details>
+    <details><summary><span lang="en">Will a factory reset undo my colour match in Dimly?</span><span lang="bn">Dimly-তে factory reset করলে কি আমার রং মেলানো মুছে যাবে?</span></summary><p><span lang="en">No. Dimly's Factory reset keeps your colour mode, your red, green and blue gains, and your brightness and contrast. The Reset button next to the colour balance slider puts the balance back to the middle.</span><span lang="bn">না। Dimly-র Factory reset আপনার কালার মোড, red-green-blue gain, ব্রাইটনেস ও কনট্রাস্ট রেখে দেয়। colour balance স্লাইডারের পাশের Reset বোতাম balance আবার মাঝখানে নিয়ে আসে।</span></p></details>
+  </div>
+
+  <h2><span lang="en">Related guides</span><span lang="bn">আরও গাইড</span></h2>
+  <ul class="cards">
+    <li><a href="../external-monitor-brightness-ubuntu/"><b><span lang="en">Control external monitor brightness on Ubuntu</span><span lang="bn">Ubuntu-তে এক্সটার্নাল মনিটরের ব্রাইটনেস নিয়ন্ত্রণ</span></b><span><span lang="en">Real backlight control over DDC/CI.</span><span lang="bn">DDC/CI দিয়ে আসল ব্যাকলাইট নিয়ন্ত্রণ।</span></span></a></li>
+    <li><a href="../brightness-keys-external-monitor/"><b><span lang="en">Laptop brightness keys don't dim your external monitor</span><span lang="bn">ল্যাপটপের ব্রাইটনেস কী এক্সটার্নাল মনিটরে কাজ করে না</span></b><span><span lang="en">Make the keys move every screen.</span><span lang="bn">কী দিয়ে সব স্ক্রিনের ব্রাইটনেস বদলান।</span></span></a></li>
+    <li><a href="../ddcutil-no-displays-found/"><b><span lang="en">Fix ddcutil "No displays found" and i2c permission errors</span><span lang="bn">ddcutil-এর &quot;No displays found&quot; ও i2c permission সমস্যার সমাধান</span></b><span><span lang="en">When ddcutil can't see your monitor.</span><span lang="bn">ddcutil মনিটর চিনতে না পারলে।</span></span></a></li>
+    <li><a href="../linux-mint-external-monitor-brightness/"><b><span lang="en">External monitor brightness on Linux Mint (Cinnamon)</span><span lang="bn">Linux Mint (Cinnamon)-এ এক্সটার্নাল মনিটরের ব্রাইটনেস</span></b><span><span lang="en">A panel applet for Mint.</span><span lang="bn">Mint-এর জন্য প্যানেল অ্যাপলেট।</span></span></a></li>
+  </ul>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.svg" alt="">Dimly</a>
+    <nav>
+      <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+      <a href="https://github.com/saikatnjm/dimly/releases"><span lang="en">Releases</span><span lang="bn">রিলিজ</span></a>
+      <a href="https://github.com/saikatnjm/dimly/issues"><span lang="en">Report a problem</span><span lang="bn">সমস্যা জানান</span></a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../guide.js"></script>
+<script src="../../signature.js" defer></script>
+</body>
+</html>

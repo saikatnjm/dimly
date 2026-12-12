@@ -378,6 +378,9 @@
   .cta .btn .count { color: #625c66; font-weight: 500; }
   .cta .btn .count:empty { display: none; }
 
+  .guide-list { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .guide-list a { display: block; height: 100%; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); text-decoration: none; font-weight: 600; }
+  .guide-list a:hover { border-color: var(--accent); box-shadow: var(--shadow); }
   footer { padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
   footer .brand { font-size: 15px; }
@@ -416,6 +419,7 @@
       <a href="#features"><span lang="en">Features</span><span lang="bn">ফিচার</span></a>
       <a href="#install"><span lang="en">Install</span><span lang="bn">ইনস্টল</span></a>
       <a href="#faq"><span lang="en">FAQ</span><span lang="bn">প্রশ্নোত্তর</span></a>
+      <a href="guides/"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
     </nav>
     <div class="header-actions">
       <a class="gh-star" href="https://github.com/saikatnjm/dimly" aria-label="Star Dimly on GitHub">
@@ -671,6 +675,23 @@
   </div>
 </section>
 
+<section id="guides">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow"><span lang="en">Guides</span><span lang="bn">গাইড</span></p>
+      <h2><span lang="en">Monitor brightness on Linux, explained</span><span lang="bn">লিনাক্সে মনিটরের ব্রাইটনেস, সহজ করে</span></h2>
+    </div>
+    <ul class="guide-list">
+        <li><a href="guides/external-monitor-brightness-ubuntu/"><span lang="en">Control external monitor brightness on Ubuntu</span><span lang="bn">উবুন্টুতে বাইরের মনিটরের ব্রাইটনেস কন্ট্রোল</span></a></li>
+        <li><a href="guides/brightness-keys-external-monitor/"><span lang="en">Laptop brightness keys don't dim your external monitor</span><span lang="bn">ল্যাপটপের ব্রাইটনেস বাটনে বাইরের মনিটর বদলায় না</span></a></li>
+        <li><a href="guides/ddcutil-no-displays-found/"><span lang="en">Fix ddcutil "No displays found" and i2c errors</span><span lang="bn">ddcutil-এর "No displays found" আর i2c সমস্যার সমাধান</span></a></li>
+        <li><a href="guides/linux-mint-external-monitor-brightness/"><span lang="en">External monitor brightness on Linux Mint</span><span lang="bn">Linux Mint-এ বাইরের মনিটরের ব্রাইটনেস</span></a></li>
+        <li><a href="guides/match-monitor-colours-linux/"><span lang="en">Match colours on two different monitors in Linux</span><span lang="bn">লিনাক্সে দুই ব্র্যান্ডের মনিটরের রং মেলানো</span></a></li>
+    </ul>
+    <p><a href="guides/"><span lang="en">All guides →</span><span lang="bn">সব গাইড →</span></a></p>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <div class="cta">
@@ -690,6 +711,7 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="icon.svg" alt="">Dimly</a>
     <nav>
+      <a href="guides/"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
       <a href="https://github.com/saikatnjm/dimly">GitHub</a>
       <a href="https://github.com/saikatnjm/dimly/releases"><span lang="en">Releases</span><span lang="bn">রিলিজ</span></a>
       <a href="https://github.com/saikatnjm/dimly/issues"><span lang="en">Report a problem</span><span lang="bn">সমস্যা জানান</span></a>

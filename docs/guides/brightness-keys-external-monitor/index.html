@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laptop Brightness Keys Don't Change External Monitor · Dimly</title>
+<meta name="description" content="Why laptop brightness keys only dim the built-in screen, a DIY ddcutil shortcut fix, and how to make the keys control your external monitor on Ubuntu and Linux Mint.">
+<link rel="canonical" href="https://saikatnjm.github.io/dimly/guides/brightness-keys-external-monitor/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Dimly">
+<meta property="og:title" content="Laptop Brightness Keys Don't Change External Monitor">
+<meta property="og:description" content="Why the Fn brightness keys skip your external monitor on Linux, and how to make them control it.">
+<meta property="og:url" content="https://saikatnjm.github.io/dimly/guides/brightness-keys-external-monitor/">
+<meta property="og:image" content="https://saikatnjm.github.io/dimly/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f6f4" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../guide.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Laptop brightness keys don't change the external monitor",
+  "description": "Why laptop brightness keys only dim the built-in screen, a DIY ddcutil shortcut fix, and how to make the keys control your external monitor on Ubuntu and Linux Mint.",
+  "url": "https://saikatnjm.github.io/dimly/guides/brightness-keys-external-monitor/",
+  "image": "https://saikatnjm.github.io/dimly/og-image.jpg",
+  "datePublished": "2026-12-12",
+  "dateModified": "2026-12-12",
+  "inLanguage": ["en", "bn"],
+  "author": {"@type": "Person", "name": "Saikat Roy", "url": "https://saikatroy.netlify.app/"},
+  "publisher": {"@type": "Organization", "name": "Dimly", "url": "https://saikatnjm.github.io/dimly/"},
+  "about": {"@type": "SoftwareApplication", "name": "Dimly", "operatingSystem": "Linux", "applicationCategory": "UtilitiesApplication"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Dimly", "item": "https://saikatnjm.github.io/dimly/"},
+    {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://saikatnjm.github.io/dimly/guides/"},
+    {"@type": "ListItem", "position": 3, "name": "Brightness keys and external monitors", "item": "https://saikatnjm.github.io/dimly/guides/brightness-keys-external-monitor/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+  {"@type": "Question", "name": "Why do the brightness keys work on the laptop screen but not on my monitor?", "acceptedAnswer": {"@type": "Answer", "text": "The keys talk to the laptop's own backlight. An external monitor has its own backlight, and the only way to reach it from Linux is DDC/CI over the video cable, which the keys do not use."}},
+  {"@type": "Question", "name": "Can I make the laptop screen and the monitor change by the same amount?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Dimly moves the monitors to the same percentage as the laptop screen. If the laptop looks dimmer at the same level, set Laptop brighter by, for example 10, and the laptop stays that many steps above the monitors."}},
+  {"@type": "Question", "name": "I have two external monitors. Will the keys change both?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each monitor is set to the same percentage on its own range. If you want to set them one by one, turn off Keep monitors in sync in Dimly."}},
+  {"@type": "Question", "name": "The shortcut works but there is a delay. Is that normal?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every ddcutil command takes a moment to talk to the monitor, often around half a second or more. Dimly waits until you stop pressing the keys and then sets the newest level, so a run of presses does not queue up."}},
+  {"@type": "Question", "name": "Does this work through a USB-C dock or DisplayLink adapter?", "acceptedAnswer": {"@type": "Answer", "text": "Often not. Many docks and DisplayLink adapters do not pass DDC/CI to the monitor, and then neither ddcutil nor Dimly can change its brightness. Connecting the monitor straight to the laptop's HDMI or DisplayPort usually works. Also check that DDC/CI is turned on in the monitor's own menu."}}
+]}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.svg" alt="">Dimly</a>
+    <nav class="nav">
+      <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
+      <a href="../../#install"><span lang="en">Install</span><span lang="bn">ইনস্টল</span></a>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="bn" aria-pressed="false">বাংলা</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<article class="article">
+  <p class="crumbs"><a href="../../">Dimly</a> › <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a></p>
+  <p class="eyebrow"><span lang="en">Ubuntu and Linux Mint guide</span><span lang="bn">Ubuntu ও Linux Mint গাইড</span></p>
+  <h1><span lang="en">Laptop brightness keys don't change the external monitor</span><span lang="bn">ল্যাপটপের ব্রাইটনেস কী এক্সটার্নাল মনিটরের ব্রাইটনেস বদলায় না</span></h1>
+  <p class="lede"><span lang="en">You press the Fn brightness keys and only the laptop screen changes. Here is why, how to patch it by hand, and how to make the keys move every screen.</span><span lang="bn">Fn ব্রাইটনেস কী চাপলে শুধু ল্যাপটপের স্ক্রিন বদলায়। কেন এমন হয়, নিজে কীভাবে ঠিক করবেন, আর কীভাবে কী দিয়ে সব স্ক্রিন একসাথে বদলাবেন, এখানে সবই আছে।</span></p>
+  <p class="meta"><span lang="en">Updated 12 December 2026 · 6 min read</span><span lang="bn">হালনাগাদ: ১২ ডিসেম্বর ২০২৬ · ৬ মিনিটে পড়া</span></p>
+
+  <div class="answer">
+    <p><span lang="en"><strong>Short answer:</strong> The keys only control the laptop's own backlight. A monitor has its own backlight, and Linux can reach it only through DDC/CI, which the keys don't use. You can bind custom shortcuts to <code>ddcutil</code> commands, or install Dimly so the laptop keys move every monitor.</span><span lang="bn"><strong>সংক্ষেপে:</strong> ব্রাইটনেস কী শুধু ল্যাপটপের নিজের ব্যাকলাইট চালায়। মনিটরের ব্যাকলাইট আলাদা, আর Linux থেকে সেটায় পৌঁছানোর উপায় DDC/CI, যেটা এই কী ব্যবহার করে না। আপনি <code>ddcutil</code> কমান্ডে কাস্টম শর্টকাট বসাতে পারেন, অথবা Dimly ইনস্টল করলে ল্যাপটপের কী দিয়েই সব মনিটর বদলাবে।</span></p>
+  </div>
+
+  <h2><span lang="en">Why the keys skip your monitor</span><span lang="bn">কেন কী মনিটরকে বাদ দেয়</span></h2>
+  <p><span lang="en">Your laptop screen is wired to the machine's backlight driver. When you press the brightness key, the desktop asks that driver for a new level, and the panel changes.</span><span lang="bn">ল্যাপটপের স্ক্রিন সরাসরি মেশিনের ব্যাকলাইট ড্রাইভারের সাথে যুক্ত। ব্রাইটনেস কী চাপলে ডেস্কটপ ওই ড্রাইভারকে নতুন লেভেল জানায়, আর প্যানেল বদলে যায়।</span></p>
+  <p><span lang="en">An external monitor is a separate device with its own backlight and its own controller. The laptop has no backlight driver for it. The only way to change it from the computer is DDC/CI, a small control channel that runs inside the HDMI, DisplayPort or VGA cable. It is the same thing the monitor's on-screen buttons change. Linux tools such as <code>ddcutil</code> speak it, but the brightness keys don't, so nothing happens on the monitor.</span><span lang="bn">এক্সটার্নাল মনিটর একটা আলাদা ডিভাইস, তার নিজের ব্যাকলাইট আর নিজের কন্ট্রোলার আছে। ল্যাপটপে এর জন্য কোনো ব্যাকলাইট ড্রাইভার নেই। কম্পিউটার থেকে এটা বদলানোর একমাত্র উপায় DDC/CI, যা HDMI, DisplayPort বা VGA কেবলের ভেতর দিয়ে চলা একটা ছোট কন্ট্রোল চ্যানেল। মনিটরের গায়ের বোতাম দিয়ে যা বদলান, এটাও তা-ই। <code>ddcutil</code>-এর মতো টুল এই চ্যানেলে কথা বলতে পারে, কিন্তু ব্রাইটনেস কী পারে না, তাই মনিটরে কিছুই হয় না।</span></p>
+  <p><span lang="en">For the setup basics, see <a href="../external-monitor-brightness-ubuntu/">how to control external monitor brightness on Ubuntu</a>. If <code>ddcutil</code> prints an error, try <a href="../ddcutil-no-displays-found/">the "No displays found" fix</a> first.</span><span lang="bn">শুরুর সেটআপের জন্য দেখুন <a href="../external-monitor-brightness-ubuntu/">Ubuntu-তে এক্সটার্নাল মনিটরের ব্রাইটনেস নিয়ন্ত্রণ</a>। <code>ddcutil</code> কোনো এরর দিলে আগে <a href="../ddcutil-no-displays-found/">"No displays found" ঠিক করার গাইড</a> দেখুন।</span></p>
+
+  <h2><span lang="en">The DIY way: custom shortcuts with ddcutil</span><span lang="bn">নিজে করার উপায়: ddcutil দিয়ে কাস্টম শর্টকাট</span></h2>
+  <p><span lang="en">First make sure <code>ddcutil</code> works from your user account:</span><span lang="bn">আগে দেখে নিন <code>ddcutil</code> আপনার নিজের ইউজার দিয়ে চলছে কি না:</span></p>
+  <div class="cmd"><code>sudo apt install ddcutil</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <div class="cmd"><code>ddcutil getvcp 10</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">Feature code <code>10</code> is brightness. If you see a current and maximum value, it works. Now add two shortcuts in GNOME (Ubuntu):</span><span lang="bn">ফিচার কোড <code>10</code> মানে ব্রাইটনেস। বর্তমান আর সর্বোচ্চ মান দেখালে ঠিক আছে। এবার GNOME-এ (Ubuntu) দুটো শর্টকাট বানান:</span></p>
+  <ol>
+    <li><span lang="en">Open <strong>Settings</strong> and choose <strong>Keyboard</strong>.</span><span lang="bn"><strong>Settings</strong> খুলে <strong>Keyboard</strong> বেছে নিন।</span></li>
+    <li><span lang="en">Click <strong>View and Customize Shortcuts</strong>, then <strong>Custom Shortcuts</strong>.</span><span lang="bn"><strong>View and Customize Shortcuts</strong> চাপুন, তারপর <strong>Custom Shortcuts</strong>।</span></li>
+    <li><span lang="en">Click <strong>Add Shortcut</strong> (the <strong>+</strong> button). Name it "Monitor brighter". For the command, enter the line below. Click <strong>Set Shortcut</strong> and press the keys you want.</span><span lang="bn"><strong>Add Shortcut</strong> (<strong>+</strong> বোতাম) চাপুন। নাম দিন "Monitor brighter"। কমান্ডের ঘরে নিচের লাইনটা বসান। <strong>Set Shortcut</strong> চেপে যে কী চান সেটা চাপুন।</span></li>
+    <li><span lang="en">Repeat for "Monitor dimmer" with the second command.</span><span lang="bn">"Monitor dimmer" নামে দ্বিতীয় কমান্ড দিয়ে একই কাজ আবার করুন।</span></li>
+  </ol>
+  <div class="cmd"><code>ddcutil setvcp 10 + 10</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <div class="cmd"><code>ddcutil setvcp 10 - 10</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">The <code>+ 10</code> and <code>- 10</code> raise or lower brightness by 10 steps. If the shortcut does nothing, write the full path (<code>/usr/bin/ddcutil</code>), because shortcuts don't always see your usual command path. On Linux Mint, the same dialog is under <strong>Keyboard → Shortcuts → Custom Shortcuts</strong>.</span><span lang="bn"><code>+ 10</code> আর <code>- 10</code> ব্রাইটনেস ১০ ধাপ বাড়ায় বা কমায়। শর্টকাট কিছু না করলে পুরো পাথ লিখুন (<code>/usr/bin/ddcutil</code>), কারণ শর্টকাট সবসময় আপনার সাধারণ কমান্ড পাথ দেখতে পায় না। Linux Mint-এ একই ডায়ালগ আছে <strong>Keyboard → Shortcuts → Custom Shortcuts</strong>-এ।</span></p>
+
+  <h3><span lang="en">Downsides of the DIY way</span><span lang="bn">নিজে করার অসুবিধা</span></h3>
+  <ul>
+    <li><span lang="en"><strong>It is slow.</strong> Each command waits for the monitor, often half a second or more, and fast key presses pile up.</span><span lang="bn"><strong>ধীর।</strong> প্রতিটি কমান্ড মনিটরের জবাবের অপেক্ষা করে, প্রায়ই আধা সেকেন্ড বা বেশি। দ্রুত কী চাপলে কমান্ড জমে যায়।</span></li>
+    <li><span lang="en"><strong>It is separate from the laptop.</strong> The laptop level and the monitor level never meet. You press one key for the laptop and another for the monitor.</span><span lang="bn"><strong>ল্যাপটপ থেকে আলাদা।</strong> ল্যাপটপ আর মনিটরের লেভেল কখনো মেলে না। ল্যাপটপের জন্য এক কী, মনিটরের জন্য আরেক কী চাপতে হয়।</span></li>
+    <li><span lang="en"><strong>The Fn keys often can't be reused.</strong> On many laptops the brightness keys are already taken by the system or handled by the firmware, so you end up on other key combinations.</span><span lang="bn"><strong>Fn কী প্রায়ই ব্যবহার করা যায় না।</strong> অনেক ল্যাপটপে ব্রাইটনেস কী আগে থেকেই সিস্টেম বা ফার্মওয়্যার ধরে রাখে, তাই অন্য কী কম্বিনেশন বেছে নিতে হয়।</span></li>
+    <li><span lang="en"><strong>With two monitors,</strong> the command only changes the first one it finds unless you add <code>--display</code> or <code>--bus</code> and repeat it per monitor.</span><span lang="bn"><strong>দুটো মনিটর থাকলে</strong> কমান্ড শুধু প্রথমটা বদলায়, যদি না প্রতিটির জন্য <code>--display</code> বা <code>--bus</code> দিয়ে আলাদা কমান্ড লেখেন।</span></li>
+  </ul>
+
+  <section class="try">
+    <h2><span lang="en">The easy way: Dimly</span><span lang="bn">সহজ উপায়: Dimly</span></h2>
+    <p><span lang="en">Dimly is a free, open-source app that watches the laptop's brightness. When you press the keys, it sets every external monitor to the same level over DDC/CI. It waits until you stop pressing, so there is no queue of slow commands.</span><span lang="bn">Dimly একটি বিনামূল্যের ওপেন সোর্স অ্যাপ, যা ল্যাপটপের ব্রাইটনেসের দিকে নজর রাখে। আপনি কী চাপলে সে প্রতিটি এক্সটার্নাল মনিটরকে DDC/CI দিয়ে একই লেভেলে নিয়ে যায়। কী চাপা থামা পর্যন্ত সে অপেক্ষা করে, তাই ধীর কমান্ডের লাইন জমে না।</span></p>
+    <p><span lang="en">If the laptop looks dimmer than the monitor at the same level, set <strong>Laptop brighter by</strong> (for example 10) and the laptop stays that much above the monitors. With two or more monitors, <strong>Keep monitors in sync</strong> moves them together, each on its own range. Turn it off to set them one by one. On Ubuntu this works with GNOME. On Linux Mint's Cinnamon, laptop sync is not available yet, but you can bind <code>dimly --up</code> and <code>dimly --down</code> to keys.</span><span lang="bn">একই লেভেলে ল্যাপটপ মনিটরের চেয়ে অন্ধকার লাগলে <strong>Laptop brighter by</strong> ঠিক করে দিন (যেমন ১০), তাহলে ল্যাপটপ মনিটরের চেয়ে ততটা বেশি উজ্জ্বল থাকবে। দুই বা তার বেশি মনিটর থাকলে <strong>Keep monitors in sync</strong> সবগুলোকে একসাথে বদলায়, প্রতিটি নিজের রেঞ্জে। আলাদা আলাদা করতে চাইলে এটা বন্ধ করুন। Ubuntu-তে GNOME-এ এটা কাজ করে। Linux Mint-এর Cinnamon-এ ল্যাপটপ সিঙ্ক এখনো নেই, তবে <code>dimly --up</code> আর <code>dimly --down</code> কমান্ড কী-তে বসাতে পারেন।</span></p>
+    <div class="actions">
+      <a class="btn" download href="https://github.com/saikatnjm/dimly/releases/latest/download/dimly_latest_all.deb"><span lang="en">Download Dimly (.deb)</span><span lang="bn">Dimly ডাউনলোড (.deb)</span></a>
+      <a class="btn" href="../../"><span lang="en">See how it works</span><span lang="bn">কীভাবে কাজ করে দেখুন</span></a>
+    </div>
+  </section>
+
+  <h2><span lang="en">Questions</span><span lang="bn">প্রশ্নোত্তর</span></h2>
+  <div class="faq">
+    <details><summary><span lang="en">Why do the brightness keys work on the laptop screen but not on my monitor?</span><span lang="bn">ব্রাইটনেস কী ল্যাপটপের স্ক্রিনে কাজ করে, কিন্তু মনিটরে করে না কেন?</span></summary><p><span lang="en">The keys talk to the laptop's own backlight. An external monitor has its own backlight, and the only way to reach it from Linux is DDC/CI over the video cable, which the keys do not use.</span><span lang="bn">কী ল্যাপটপের নিজের ব্যাকলাইটের সাথে কথা বলে। এক্সটার্নাল মনিটরের ব্যাকলাইট আলাদা, আর Linux থেকে সেখানে পৌঁছানোর একমাত্র উপায় ভিডিও কেবলের ভেতর দিয়ে DDC/CI, যা এই কী ব্যবহার করে না।</span></p></details>
+    <details><summary><span lang="en">Can I make the laptop screen and the monitor change by the same amount?</span><span lang="bn">ল্যাপটপ আর মনিটর কি একই পরিমাণে বদলানো যায়?</span></summary><p><span lang="en">Yes. Dimly moves the monitors to the same percentage as the laptop screen. If the laptop looks dimmer at the same level, set Laptop brighter by, for example 10, and the laptop stays that many steps above the monitors.</span><span lang="bn">হ্যাঁ। Dimly মনিটরগুলোকে ল্যাপটপের স্ক্রিনের সমান শতাংশে নিয়ে যায়। একই লেভেলে ল্যাপটপ বেশি অন্ধকার লাগলে Laptop brighter by ঠিক করুন, যেমন ১০, তাহলে ল্যাপটপ মনিটরের চেয়ে ততটা ধাপ উপরে থাকবে।</span></p></details>
+    <details><summary><span lang="en">I have two external monitors. Will the keys change both?</span><span lang="bn">আমার দুটো এক্সটার্নাল মনিটর আছে। কী কি দুটোকেই বদলাবে?</span></summary><p><span lang="en">Yes. Each monitor is set to the same percentage on its own range. If you want to set them one by one, turn off Keep monitors in sync in Dimly.</span><span lang="bn">হ্যাঁ। প্রতিটি মনিটর নিজের রেঞ্জে একই শতাংশে সেট হয়। আলাদা আলাদা করতে চাইলে Dimly-তে Keep monitors in sync বন্ধ করুন।</span></p></details>
+    <details><summary><span lang="en">The shortcut works but there is a delay. Is that normal?</span><span lang="bn">শর্টকাট কাজ করে, কিন্তু দেরি হয়। এটা কি স্বাভাবিক?</span></summary><p><span lang="en">Yes. Every ddcutil command takes a moment to talk to the monitor, often around half a second or more. Dimly waits until you stop pressing the keys and then sets the newest level, so a run of presses does not queue up.</span><span lang="bn">হ্যাঁ। ddcutil-এর প্রতিটি কমান্ড মনিটরের সাথে কথা বলতে একটু সময় নেয়, প্রায়ই আধা সেকেন্ড বা বেশি। Dimly কী চাপা থামা পর্যন্ত অপেক্ষা করে তারপর সবচেয়ে নতুন লেভেল সেট করে, তাই পরপর চাপলে কমান্ড জমে না।</span></p></details>
+    <details><summary><span lang="en">Does this work through a USB-C dock or DisplayLink adapter?</span><span lang="bn">USB-C ডক বা DisplayLink অ্যাডাপ্টারের মধ্য দিয়ে কি কাজ করে?</span></summary><p><span lang="en">Often not. Many docks and DisplayLink adapters do not pass DDC/CI to the monitor, and then neither ddcutil nor Dimly can change its brightness. Connecting the monitor straight to the laptop's HDMI or DisplayPort usually works. Also check that DDC/CI is turned on in the monitor's own menu.</span><span lang="bn">প্রায়ই না। অনেক ডক আর DisplayLink অ্যাডাপ্টার মনিটরে DDC/CI পাঠায় না, তখন ddcutil বা Dimly কেউই ব্রাইটনেস বদলাতে পারে না। মনিটর সরাসরি ল্যাপটপের HDMI বা DisplayPort-এ লাগালে সাধারণত কাজ করে। মনিটরের নিজের মেনুতে DDC/CI চালু আছে কি না, সেটাও দেখে নিন।</span></p></details>
+  </div>
+
+  <h2><span lang="en">Related guides</span><span lang="bn">আরও গাইড</span></h2>
+  <ul class="cards">
+    <li><a href="../external-monitor-brightness-ubuntu/"><b><span lang="en">Control external monitor brightness on Ubuntu</span><span lang="bn">Ubuntu-তে এক্সটার্নাল মনিটরের ব্রাইটনেস নিয়ন্ত্রণ</span></b><span><span lang="en">Set up ddcutil and change the real backlight.</span><span lang="bn">ddcutil সেট করে আসল ব্যাকলাইট বদলান।</span></span></a></li>
+    <li><a href="../ddcutil-no-displays-found/"><b><span lang="en">Fix ddcutil "No displays found" and i2c permission errors</span><span lang="bn">ddcutil "No displays found" ও i2c পারমিশন এরর ঠিক করুন</span></b><span><span lang="en">When ddcutil can't see your monitor.</span><span lang="bn">ddcutil মনিটর দেখতে না পেলে।</span></span></a></li>
+    <li><a href="../linux-mint-external-monitor-brightness/"><b><span lang="en">External monitor brightness on Linux Mint (Cinnamon)</span><span lang="bn">Linux Mint (Cinnamon)-এ এক্সটার্নাল মনিটরের ব্রাইটনেস</span></b><span><span lang="en">The same job on Mint's Cinnamon panel.</span><span lang="bn">Mint-এর Cinnamon প্যানেলে একই কাজ।</span></span></a></li>
+    <li><a href="../match-monitor-colours-linux/"><b><span lang="en">Match colours on two different monitors in Linux</span><span lang="bn">Linux-এ দুটো আলাদা মনিটরের রঙ মেলান</span></b><span><span lang="en">Make two screens look alike.</span><span lang="bn">দুটো স্ক্রিন একরকম দেখান।</span></span></a></li>
+  </ul>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.svg" alt="">Dimly</a>
+    <nav>
+      <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+      <a href="https://github.com/saikatnjm/dimly/releases"><span lang="en">Releases</span><span lang="bn">রিলিজ</span></a>
+      <a href="https://github.com/saikatnjm/dimly/issues"><span lang="en">Report a problem</span><span lang="bn">সমস্যা জানান</span></a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../guide.js"></script>
+<script src="../../signature.js" defer></script>
+</body>
+</html>

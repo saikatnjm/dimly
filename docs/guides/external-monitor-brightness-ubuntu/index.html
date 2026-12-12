@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control external monitor brightness on Ubuntu · Dimly</title>
+<meta name="description" content="Ubuntu's slider only dims the laptop screen. Here is how to control external monitor brightness on Ubuntu with ddcutil, or with sliders and keys using Dimly.">
+<link rel="canonical" href="https://saikatnjm.github.io/dimly/guides/external-monitor-brightness-ubuntu/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Dimly">
+<meta property="og:title" content="Control external monitor brightness on Ubuntu">
+<meta property="og:description" content="Why Ubuntu's brightness slider skips your external monitor, and how to change its real brightness with ddcutil or Dimly.">
+<meta property="og:url" content="https://saikatnjm.github.io/dimly/guides/external-monitor-brightness-ubuntu/">
+<meta property="og:image" content="https://saikatnjm.github.io/dimly/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f6f4" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../guide.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Control external monitor brightness on Ubuntu",
+  "description": "Ubuntu's slider only dims the laptop screen. Here is how to control external monitor brightness on Ubuntu with ddcutil, or with sliders and keys using Dimly.",
+  "url": "https://saikatnjm.github.io/dimly/guides/external-monitor-brightness-ubuntu/",
+  "image": "https://saikatnjm.github.io/dimly/og-image.jpg",
+  "datePublished": "2026-12-12",
+  "dateModified": "2026-12-12",
+  "inLanguage": ["en", "bn"],
+  "author": {"@type": "Person", "name": "Saikat Roy", "url": "https://saikatroy.netlify.app/"},
+  "publisher": {"@type": "Organization", "name": "Dimly", "url": "https://saikatnjm.github.io/dimly/"},
+  "about": {"@type": "SoftwareApplication", "name": "Dimly", "operatingSystem": "Linux", "applicationCategory": "UtilitiesApplication"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Dimly", "item": "https://saikatnjm.github.io/dimly/"},
+    {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://saikatnjm.github.io/dimly/guides/"},
+    {"@type": "ListItem", "position": 3, "name": "External monitor brightness on Ubuntu", "item": "https://saikatnjm.github.io/dimly/guides/external-monitor-brightness-ubuntu/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why doesn't the Ubuntu brightness slider change my external monitor?", "acceptedAnswer": {"@type": "Answer", "text": "The slider controls the laptop panel's backlight, which the system can reach directly. An external monitor's backlight is controlled by the monitor, and Ubuntu has no built-in way to talk to it. You need DDC/CI, through ddcutil or a tool built on it."}}, {"@type": "Question", "name": "Can I use the keyboard brightness keys for an external monitor on Ubuntu?", "acceptedAnswer": {"@type": "Answer", "text": "Not by default. You can bind your own shortcuts to ddcutil commands, but that needs scripting to track the current level. Dimly makes the laptop's brightness keys move the external monitors too, and adds Super+F6 and Super+F5 shortcuts."}}, {"@type": "Question", "name": "Does ddcutil work on Ubuntu 24.04?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is in the standard Ubuntu repositories, so sudo apt install ddcutil works on 22.04, 24.04 and newer. What matters more is your monitor and cable supporting DDC/CI."}}, {"@type": "Question", "name": "Is xrandr brightness good enough?", "acceptedAnswer": {"@type": "Answer", "text": "It only darkens the picture in software. The backlight stays fully on, blacks look grey and no power is saved. Use it as a last resort if your monitor does not support DDC/CI."}}, {"@type": "Question", "name": "Why does ddcutil need sudo?", "acceptedAnswer": {"@type": "Answer", "text": "Ordinary users can't open the i2c devices that carry DDC/CI messages. Adding your account to the i2c group lets you run it without sudo. Dimly's installer sets up this access for you."}}, {"@type": "Question", "name": "Will this work through a USB-C dock?", "acceptedAnswer": {"@type": "Answer", "text": "Sometimes. Many USB-C docks and DisplayLink adapters don't pass DDC/CI. If detect finds nothing, try a direct HDMI or DisplayPort cable to the monitor."}}]}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.svg" alt="">Dimly</a>
+    <nav class="nav">
+      <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
+      <a href="../../#install"><span lang="en">Install</span><span lang="bn">ইনস্টল</span></a>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="bn" aria-pressed="false">বাংলা</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<article class="article">
+  <p class="crumbs"><a href="../../">Dimly</a> › <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a></p>
+  <p class="eyebrow"><span lang="en">Ubuntu guide</span><span lang="bn">Ubuntu গাইড</span></p>
+  <h1><span lang="en">Control external monitor brightness on Ubuntu</span><span lang="bn">Ubuntu-তে এক্সটার্নাল মনিটরের ব্রাইটনেস নিয়ন্ত্রণ করুন</span></h1>
+  <p class="lede"><span lang="en">The brightness slider in Ubuntu moves, but your second screen doesn't change. This guide explains why, and shows two ways to fix it: a terminal method, and a no-terminal one.</span><span lang="bn">Ubuntu-র ব্রাইটনেস স্লাইডার নড়ছে, অথচ দ্বিতীয় স্ক্রিনের কিছুই বদলাচ্ছে না। কেন এমন হয় তা বুঝিয়ে দুটি সমাধান দেখানো হলো: একটি টার্মিনালে, আরেকটি টার্মিনাল ছাড়া।</span></p>
+  <p class="meta"><span lang="en">Updated 12 December 2026 · 6 min read</span><span lang="bn">হালনাগাদ: ১২ ডিসেম্বর ২০২৬ · ৬ মিনিটে পড়া</span></p>
+
+  <div class="answer">
+    <p><span lang="en"><strong>Short answer:</strong> Ubuntu's slider and brightness keys only control the laptop's built-in panel. To change an external monitor's real brightness, you talk to the monitor over the cable using DDC/CI. You can do that by hand with <code>ddcutil setvcp 10 50</code>, or use Dimly for sliders in the top bar and working brightness keys.</span><span lang="bn"><strong>সংক্ষেপে:</strong> Ubuntu-র স্লাইডার আর ব্রাইটনেস কী শুধু ল্যাপটপের নিজের স্ক্রিন চালায়। এক্সটার্নাল মনিটরের আসল ব্রাইটনেস বদলাতে হলে ক্যাবলের ওপর দিয়ে DDC/CI-তে মনিটরকে বলতে হয়। হাতে করতে চাইলে <code>ddcutil setvcp 10 50</code> চালান, নয়তো Dimly নিন: টপ বারে স্লাইডার পাবেন, আর ব্রাইটনেস কী-ও কাজ করবে।</span></p>
+  </div>
+
+  <h2><span lang="en">Why the slider only changes the laptop screen</span><span lang="bn">স্লাইডার কেন শুধু ল্যাপটপের স্ক্রিন বদলায়</span></h2>
+  <p><span lang="en">A laptop panel has a backlight that the operating system can set directly. Ubuntu exposes it as a built-in brightness control, and the slider in Quick Settings and the brightness keys both use it.</span><span lang="bn">ল্যাপটপের প্যানেলে একটি ব্যাকলাইট থাকে, যেটা অপারেটিং সিস্টেম সরাসরি নিয়ন্ত্রণ করতে পারে। Ubuntu সেটাকে একটি ব্রাইটনেস কন্ট্রোল হিসেবে দেখায়, আর কুইক সেটিংসের স্লাইডার ও ব্রাইটনেস কী দুটোই সেটা ব্যবহার করে।</span></p>
+  <p><span lang="en">An external monitor is different. Its backlight belongs to the monitor, not to your computer. Ubuntu has no built-in control for it, so the slider has nothing to move. Until you add something, the only way to dim it is the buttons on the monitor itself.</span><span lang="bn">এক্সটার্নাল মনিটর আলাদা। এর ব্যাকলাইট মনিটরের নিজের, কম্পিউটারের নয়। Ubuntu-তে এর জন্য কোনো বিল্ট-ইন কন্ট্রোল নেই, তাই স্লাইডারের নাড়ানোর মতো কিছুই থাকে না। কিছু যোগ না করলে ব্রাইটনেস কমানোর একমাত্র উপায় মনিটরের গায়ের বোতাম।</span></p>
+
+  <h2><span lang="en">DDC/CI in plain words</span><span lang="bn">DDC/CI সহজ কথায়</span></h2>
+  <p><span lang="en">Your HDMI or DisplayPort cable carries more than the picture. It also has a thin side channel where the computer can send small messages to the monitor. The standard for those messages is called DDC/CI. Brightness is one of the things a monitor will accept over it, along with contrast and colour.</span><span lang="bn">আপনার HDMI বা DisplayPort ক্যাবল শুধু ছবি নেয় না। এতে একটি সরু সাইড চ্যানেলও থাকে, যেখান দিয়ে কম্পিউটার মনিটরকে ছোট ছোট বার্তা পাঠাতে পারে। এই বার্তার স্ট্যান্ডার্ডের নাম DDC/CI। ব্রাইটনেস, কনট্রাস্ট আর রঙ, এসব মনিটর এই পথে মেনে নেয়।</span></p>
+  <p><span lang="en">So the idea is simple: send the monitor a "set brightness to 50" message, as if you had pressed its buttons. Two things must be true. Your monitor needs DDC/CI turned on in its own menu (most have it on by default), and the cable path has to pass the messages through.</span><span lang="bn">ধারণাটা সোজা: মনিটরকে "ব্রাইটনেস ৫০ করো" বার্তা পাঠানো, যেন আপনি নিজে বোতাম চেপেছেন। দুটো শর্ত লাগে। মনিটরের নিজের মেনুতে DDC/CI চালু থাকতে হবে (বেশিরভাগ মনিটরে আগে থেকেই চালু), আর ক্যাবলের পথটাকে বার্তা পার করতে দিতে হবে।</span></p>
+
+  <h2><span lang="en">The manual method with ddcutil</span><span lang="bn">ddcutil দিয়ে হাতে করার পদ্ধতি</span></h2>
+  <p><span lang="en">ddcutil is the standard Linux tool for DDC/CI. These steps work on Ubuntu 22.04 up to 26.04.</span><span lang="bn">ddcutil হলো Linux-এ DDC/CI-র জন্য প্রচলিত টুল। ধাপগুলো Ubuntu 22.04 থেকে 26.04 পর্যন্ত চলে।</span></p>
+
+  <h3><span lang="en">1. Install it and load the i2c module</span><span lang="bn">১. ইনস্টল করুন ও i2c মডিউল চালু করুন</span></h3>
+  <div class="cmd"><code>sudo apt install ddcutil</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <div class="cmd"><code>sudo modprobe i2c-dev</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">The second command lets programs talk to the cable's side channel. It lasts until you reboot. To load it on every boot, run <code>echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf</code>.</span><span lang="bn">দ্বিতীয় কমান্ডটি প্রোগ্রামকে ক্যাবলের সাইড চ্যানেলে কথা বলতে দেয়। রিবুট করলে এটা চলে যায়। প্রতিবার বুটে চালু রাখতে <code>echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf</code> চালান।</span></p>
+
+  <h3><span lang="en">2. Find your monitor</span><span lang="bn">২. মনিটর খুঁজে বের করুন</span></h3>
+  <div class="cmd"><code>sudo ddcutil detect</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">You should see a block for each monitor that answers, with a line like <code>I2C bus: /dev/i2c-5</code>. The number at the end is the bus number. Note it down if you have more than one monitor.</span><span lang="bn">যে মনিটর সাড়া দেয় তার জন্য একটি করে ব্লক দেখতে পাবেন, সঙ্গে <code>I2C bus: /dev/i2c-5</code> ধরনের একটি লাইন। শেষের সংখ্যাটা বাস নম্বর। একাধিক মনিটর থাকলে সেটা লিখে রাখুন।</span></p>
+
+  <h3><span lang="en">3. Read and set the brightness</span><span lang="bn">৩. ব্রাইটনেস পড়ুন ও বদলান</span></h3>
+  <p><span lang="en">Brightness is feature code 10 (written as hex, so just <code>10</code>). Read it first:</span><span lang="bn">ব্রাইটনেসের ফিচার কোড ১০ (হেক্সে লেখা হয়, তাই শুধু <code>10</code>)। আগে পড়ে দেখুন:</span></p>
+  <div class="cmd"><code>sudo ddcutil getvcp 10</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <pre class="out">VCP code 0x10 (Brightness): current value = 70, max value = 100</pre>
+  <p><span lang="en">Then set a new value, from 0 to the maximum:</span><span lang="bn">তারপর ০ থেকে সর্বোচ্চ মানের মধ্যে নতুন মান দিন:</span></p>
+  <div class="cmd"><code>sudo ddcutil setvcp 10 50</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">The screen should change within a second or two. Contrast works the same way with code 12.</span><span lang="bn">এক-দুই সেকেন্ডের মধ্যে স্ক্রিন বদলে যাওয়ার কথা। কনট্রাস্টও একইভাবে, কোড ১২ দিয়ে।</span></p>
+
+  <h3><span lang="en">4. More than one monitor</span><span lang="bn">৪. একাধিক মনিটর থাকলে</span></h3>
+  <p><span lang="en">Without extra options, ddcutil picks the first monitor it finds. To choose one, add its bus number from the detect output:</span><span lang="bn">আলাদা কিছু না দিলে ddcutil প্রথম পাওয়া মনিটরটা নেয়। নির্দিষ্ট একটি বাছতে detect-এর আউটপুট থেকে তার বাস নম্বর যোগ করুন:</span></p>
+  <div class="cmd"><code>sudo ddcutil --bus 5 setvcp 10 30</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+
+  <h3><span lang="en">5. About sudo and i2c permissions</span><span lang="bn">৫. sudo আর i2c পারমিশন নিয়ে</span></h3>
+  <p><span lang="en">Normal users usually can't open the i2c devices, which is why the commands above use sudo. If you want to run ddcutil without it, add your account to the <code>i2c</code> group, then log out and back in:</span><span lang="bn">সাধারণ ইউজার সাধারণত i2c ডিভাইস খুলতে পারে না, তাই ওপরের কমান্ডে sudo আছে। sudo ছাড়া চালাতে চাইলে নিজের অ্যাকাউন্ট <code>i2c</code> গ্রুপে যোগ করে লগ আউট করে আবার লগ ইন করুন:</span></p>
+  <div class="cmd"><code>sudo usermod -aG i2c $USER</code><button class="copy" type="button" aria-label="Copy command"></button></div>
+  <p><span lang="en">If <code>detect</code> says no displays were found, or reports permission errors, see <a href="../ddcutil-no-displays-found/">Fix ddcutil "No displays found" and i2c permission errors</a>.</span><span lang="bn"><code>detect</code> যদি কোনো ডিসপ্লে না পায় বা পারমিশন এরর দেখায়, তাহলে পড়ুন <a href="../ddcutil-no-displays-found/">ddcutil "No displays found" ও i2c পারমিশন এরর ঠিক করুন</a>।</span></p>
+
+  <h2><span lang="en">Why xrandr --brightness is not the same thing</span><span lang="bn">xrandr --brightness কেন একই জিনিস নয়</span></h2>
+  <p><span lang="en">Many old answers suggest <code>xrandr --output HDMI-1 --brightness 0.5</code>. It does make the picture darker, but only in software: the computer sends darker pixels to the monitor. The backlight stays at full power, so blacks turn grey, the picture loses contrast, and you save no energy. It also does nothing under many Wayland sessions. Real brightness, set over DDC/CI, changes the backlight itself.</span><span lang="bn">পুরোনো অনেক উত্তরে <code>xrandr --output HDMI-1 --brightness 0.5</code> চালাতে বলা হয়। এতে ছবি অন্ধকার হয় ঠিকই, কিন্তু শুধু সফটওয়্যারে: কম্পিউটার মনিটরকে গাঢ় পিক্সেল পাঠায়। ব্যাকলাইট পুরো জোরেই জ্বলে, ফলে কালো রং ধূসর দেখায়, ছবির কনট্রাস্ট কমে যায়, আর বিদ্যুৎও বাঁচে না। অনেক Wayland সেশনে এটা কাজই করে না। DDC/CI দিয়ে বদলানো আসল ব্রাইটনেস ব্যাকলাইটটাকেই বদলায়।</span></p>
+
+  <section class="try">
+    <h2><span lang="en">The easy way: Dimly</span><span lang="bn">সহজ উপায়: Dimly</span></h2>
+    <p><span lang="en">Dimly does the ddcutil part for you. It sets up i2c access when you install it, puts brightness and contrast sliders in the top bar, and makes your laptop's brightness keys move the external monitor too. You can also set a schedule, so the screens get dimmer in the evening. It is free and open source.</span><span lang="bn">ddcutil-এর কাজটা Dimly নিজেই করে দেয়। ইনস্টলের সময় i2c অ্যাক্সেস ঠিক করে দেয়, টপ বারে ব্রাইটনেস ও কনট্রাস্টের স্লাইডার বসায়, আর ল্যাপটপের ব্রাইটনেস কী দিয়ে এক্সটার্নাল মনিটরও নড়ে। শিডিউল দিলে সন্ধ্যার পর স্ক্রিন আপনা-আপনি মৃদু হয়ে আসে। এটি ফ্রি ও ওপেন সোর্স।</span></p>
+    <div class="actions">
+      <a class="btn" download href="https://github.com/saikatnjm/dimly/releases/latest/download/dimly_latest_all.deb"><span lang="en">Download Dimly (.deb)</span><span lang="bn">Dimly ডাউনলোড (.deb)</span></a>
+      <a class="btn" href="../../"><span lang="en">See how it works</span><span lang="bn">কীভাবে কাজ করে দেখুন</span></a>
+    </div>
+  </section>
+
+  <h2><span lang="en">Limits to know about</span><span lang="bn">যেসব সীমাবদ্ধতা জানা দরকার</span></h2>
+  <p><span lang="en">DDC/CI is not guaranteed. Some USB-C docks and DisplayLink adapters don't pass it on, and a few monitors ignore it or have it switched off. If <code>detect</code> finds nothing even after you check the monitor's menu, try a direct cable from the laptop to the monitor. The laptop's own panel doesn't use DDC/CI at all.</span><span lang="bn">DDC/CI সব জায়গায় কাজ করবে, এমন নিশ্চয়তা নেই। কিছু USB-C ডক ও DisplayLink অ্যাডাপ্টার এটা পার করে না, আর কিছু মনিটর এটা মানে না বা বন্ধ করে রাখা থাকে। মনিটরের মেনু দেখার পরও <code>detect</code> কিছু না পেলে ল্যাপটপ থেকে মনিটরে সরাসরি ক্যাবল লাগিয়ে দেখুন। ল্যাপটপের নিজের প্যানেল DDC/CI একেবারেই ব্যবহার করে না।</span></p>
+  <p><span lang="en">Want the keys specifically? See <a href="../brightness-keys-external-monitor/">Laptop brightness keys don't dim your external monitor</a>.</span><span lang="bn">শুধু কী নিয়ে জানতে চাইলে দেখুন <a href="../brightness-keys-external-monitor/">ল্যাপটপের ব্রাইটনেস কী এক্সটার্নাল মনিটর কমায় না</a>।</span></p>
+
+  <h2><span lang="en">Questions</span><span lang="bn">প্রশ্নোত্তর</span></h2>
+  <div class="faq">
+    <details><summary><span lang="en">Why doesn't the Ubuntu brightness slider change my external monitor?</span><span lang="bn">Ubuntu-র ব্রাইটনেস স্লাইডার আমার এক্সটার্নাল মনিটর বদলায় না কেন?</span></summary><p><span lang="en">The slider controls the laptop panel's backlight, which the system can reach directly. An external monitor's backlight is controlled by the monitor, and Ubuntu has no built-in way to talk to it. You need DDC/CI, through ddcutil or a tool built on it.</span><span lang="bn">স্লাইডার ল্যাপটপ প্যানেলের ব্যাকলাইট চালায়, যেটা সিস্টেম সরাসরি ধরতে পারে। এক্সটার্নাল মনিটরের ব্যাকলাইট মনিটরের নিজের হাতে, আর Ubuntu-তে সেটার সঙ্গে কথা বলার বিল্ট-ইন উপায় নেই। DDC/CI লাগবে, ddcutil বা তার ওপর বানানো কোনো টুল দিয়ে।</span></p></details>
+    <details><summary><span lang="en">Can I use the keyboard brightness keys for an external monitor on Ubuntu?</span><span lang="bn">Ubuntu-তে কিবোর্ডের ব্রাইটনেস কী দিয়ে এক্সটার্নাল মনিটর চালানো যায়?</span></summary><p><span lang="en">Not by default. You can bind your own shortcuts to ddcutil commands, but that needs scripting to track the current level. Dimly makes the laptop's brightness keys move the external monitors too, and adds Super+F6 and Super+F5 shortcuts.</span><span lang="bn">ডিফল্টভাবে না। ddcutil কমান্ডে নিজের শর্টকাট বাঁধা যায়, তবে বর্তমান মান মনে রাখতে স্ক্রিপ্ট লিখতে হয়। Dimly ল্যাপটপের ব্রাইটনেস কী দিয়ে এক্সটার্নাল মনিটরও চালায়, সঙ্গে Super+F6 আর Super+F5 শর্টকাট যোগ করে।</span></p></details>
+    <details><summary><span lang="en">Does ddcutil work on Ubuntu 24.04?</span><span lang="bn">Ubuntu 24.04-এ কি ddcutil কাজ করে?</span></summary><p><span lang="en">Yes. It is in the standard Ubuntu repositories, so sudo apt install ddcutil works on 22.04, 24.04 and newer. What matters more is your monitor and cable supporting DDC/CI.</span><span lang="bn">হ্যাঁ। এটা Ubuntu-র স্ট্যান্ডার্ড রিপোজিটরিতেই আছে, তাই 22.04, 24.04 ও তার পরের সংস্করণে sudo apt install ddcutil চলে। আসল ব্যাপার হলো আপনার মনিটর ও ক্যাবল DDC/CI সমর্থন করে কি না।</span></p></details>
+    <details><summary><span lang="en">Is xrandr brightness good enough?</span><span lang="bn">xrandr-এর ব্রাইটনেস কি যথেষ্ট?</span></summary><p><span lang="en">It only darkens the picture in software. The backlight stays fully on, blacks look grey and no power is saved. Use it as a last resort if your monitor does not support DDC/CI.</span><span lang="bn">এটা শুধু সফটওয়্যারে ছবি গাঢ় করে। ব্যাকলাইট পুরো জ্বলতেই থাকে, কালো রং ধূসর দেখায় আর বিদ্যুৎ বাঁচে না। মনিটর DDC/CI সমর্থন না করলে শেষ ভরসা হিসেবে ব্যবহার করুন।</span></p></details>
+    <details><summary><span lang="en">Why does ddcutil need sudo?</span><span lang="bn">ddcutil-এর জন্য sudo লাগে কেন?</span></summary><p><span lang="en">Ordinary users can't open the i2c devices that carry DDC/CI messages. Adding your account to the i2c group lets you run it without sudo. Dimly's installer sets up this access for you.</span><span lang="bn">DDC/CI বার্তা বহনকারী i2c ডিভাইস সাধারণ ইউজার খুলতে পারে না। নিজের অ্যাকাউন্ট i2c গ্রুপে যোগ করলে sudo ছাড়াই চালানো যায়। Dimly-র ইনস্টলার এই অ্যাক্সেস নিজেই ঠিক করে দেয়।</span></p></details>
+    <details><summary><span lang="en">Will this work through a USB-C dock?</span><span lang="bn">USB-C ডকের মধ্য দিয়ে কি এটা কাজ করবে?</span></summary><p><span lang="en">Sometimes. Many USB-C docks and DisplayLink adapters don't pass DDC/CI. If detect finds nothing, try a direct HDMI or DisplayPort cable to the monitor.</span><span lang="bn">কখনো কখনো। অনেক USB-C ডক ও DisplayLink অ্যাডাপ্টার DDC/CI পার করে না। detect কিছু না পেলে মনিটরে সরাসরি HDMI বা DisplayPort ক্যাবল লাগিয়ে দেখুন।</span></p></details>
+  </div>
+
+  <h2><span lang="en">Related guides</span><span lang="bn">আরও গাইড</span></h2>
+  <ul class="cards">
+    <li><a href="../brightness-keys-external-monitor/"><b><span lang="en">Laptop brightness keys don't dim your external monitor</span><span lang="bn">ল্যাপটপের ব্রাইটনেস কী এক্সটার্নাল মনিটর কমায় না</span></b><span><span lang="en">Make the keys move both screens.</span><span lang="bn">কী দিয়ে দুই স্ক্রিনই চালানোর উপায়।</span></span></a></li>
+    <li><a href="../ddcutil-no-displays-found/"><b><span lang="en">Fix ddcutil "No displays found" and i2c permission errors</span><span lang="bn">ddcutil "No displays found" ও i2c পারমিশন এরর ঠিক করুন</span></b><span><span lang="en">When detect shows nothing.</span><span lang="bn">detect কিছু না দেখালে করণীয়।</span></span></a></li>
+    <li><a href="../linux-mint-external-monitor-brightness/"><b><span lang="en">External monitor brightness on Linux Mint (Cinnamon)</span><span lang="bn">Linux Mint-এ (Cinnamon) এক্সটার্নাল মনিটরের ব্রাইটনেস</span></b><span><span lang="en">The same fix for Mint users.</span><span lang="bn">Mint ব্যবহারকারীদের জন্য একই সমাধান।</span></span></a></li>
+    <li><a href="../match-monitor-colours-linux/"><b><span lang="en">Match colours on two different monitors in Linux</span><span lang="bn">Linux-এ দুটি আলাদা মনিটরের রঙ মেলান</span></b><span><span lang="en">Make two screens look alike.</span><span lang="bn">দুই স্ক্রিন একরকম দেখানোর উপায়।</span></span></a></li>
+  </ul>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.svg" alt="">Dimly</a>
+    <nav>
+      <a href="../"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+      <a href="https://github.com/saikatnjm/dimly/releases"><span lang="en">Releases</span><span lang="bn">রিলিজ</span></a>
+      <a href="https://github.com/saikatnjm/dimly/issues"><span lang="en">Report a problem</span><span lang="bn">সমস্যা জানান</span></a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../guide.js"></script>
+<script src="../../signature.js" defer></script>
+</body>
+</html>

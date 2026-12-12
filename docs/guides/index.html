@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux monitor brightness guides · Dimly</title>
+<meta name="description" content="Guides for controlling external monitor brightness, contrast and colour on Ubuntu and Linux Mint: DDC/CI, ddcutil fixes, brightness keys and colour matching.">
+<link rel="canonical" href="https://saikatnjm.github.io/dimly/guides/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dimly">
+<meta property="og:title" content="Linux monitor brightness guides">
+<meta property="og:description" content="Brightness, contrast and colour for external monitors on Ubuntu and Linux Mint.">
+<meta property="og:url" content="https://saikatnjm.github.io/dimly/guides/">
+<meta property="og:image" content="https://saikatnjm.github.io/dimly/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f6f4" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Linux monitor brightness guides",
+  "url": "https://saikatnjm.github.io/dimly/guides/",
+  "hasPart": [
+    {
+      "@type": "TechArticle",
+      "headline": "Control external monitor brightness on Ubuntu",
+      "url": "https://saikatnjm.github.io/dimly/guides/external-monitor-brightness-ubuntu/"
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Laptop brightness keys don't dim your external monitor",
+      "url": "https://saikatnjm.github.io/dimly/guides/brightness-keys-external-monitor/"
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Fix ddcutil \"No displays found\" and i2c errors",
+      "url": "https://saikatnjm.github.io/dimly/guides/ddcutil-no-displays-found/"
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "External monitor brightness on Linux Mint",
+      "url": "https://saikatnjm.github.io/dimly/guides/linux-mint-external-monitor-brightness/"
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Match colours on two different monitors in Linux",
+      "url": "https://saikatnjm.github.io/dimly/guides/match-monitor-colours-linux/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../icon.svg" alt="">Dimly</a>
+    <nav class="nav">
+      <a href="./" aria-current="page"><span lang="en">Guides</span><span lang="bn">গাইড</span></a>
+      <a href="../#install"><span lang="en">Install</span><span lang="bn">ইনস্টল</span></a>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="bn" aria-pressed="false">বাংলা</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="article">
+  <p class="crumbs"><a href="../">Dimly</a> › <span lang="en">Guides</span><span lang="bn">গাইড</span></p>
+  <p class="eyebrow"><span lang="en">Guides</span><span lang="bn">গাইড</span></p>
+  <h1><span lang="en">Monitor brightness on Linux, explained</span><span lang="bn">লিনাক্সে মনিটরের ব্রাইটনেস, সহজ করে</span></h1>
+  <p class="lede"><span lang="en">Practical guides for changing an external monitor's brightness, contrast and colour on Ubuntu and Linux Mint, with or without Dimly.</span><span lang="bn">Ubuntu আর Linux Mint-এ বাইরের মনিটরের ব্রাইটনেস, কনট্রাস্ট আর রং বদলানোর কাজের গাইড, Dimly দিয়ে বা Dimly ছাড়া।</span></p>
+  <ul class="cards">
+    <li><a href="external-monitor-brightness-ubuntu/"><b><span lang="en">Control external monitor brightness on Ubuntu</span><span lang="bn">উবুন্টুতে বাইরের মনিটরের ব্রাইটনেস কন্ট্রোল</span></b><span><span lang="en">Why the slider only dims the laptop, and how to change the monitor's real backlight.</span><span lang="bn">স্লাইডার কেন শুধু ল্যাপটপের আলো বদলায়, আর মনিটরের আসল ব্যাকলাইট কীভাবে বদলাবেন।</span></span></a></li>
+    <li><a href="brightness-keys-external-monitor/"><b><span lang="en">Laptop brightness keys don't dim your external monitor</span><span lang="bn">ল্যাপটপের ব্রাইটনেস বাটনে বাইরের মনিটর বদলায় না</span></b><span><span lang="en">Make the keys you already use move every screen together.</span><span lang="bn">যে বাটন রোজ চাপেন, সেটা দিয়েই সব স্ক্রিন একসাথে বদলান।</span></span></a></li>
+    <li><a href="ddcutil-no-displays-found/"><b><span lang="en">Fix ddcutil "No displays found" and i2c errors</span><span lang="bn">ddcutil-এর "No displays found" আর i2c সমস্যার সমাধান</span></b><span><span lang="en">A checklist for when Linux can't talk to your monitor.</span><span lang="bn">লিনাক্স মনিটরের সাথে কথা বলতে না পারলে যা যা দেখবেন।</span></span></a></li>
+    <li><a href="linux-mint-external-monitor-brightness/"><b><span lang="en">External monitor brightness on Linux Mint</span><span lang="bn">Linux Mint-এ বাইরের মনিটরের ব্রাইটনেস</span></b><span><span lang="en">Brightness, contrast and warmth from the Cinnamon panel.</span><span lang="bn">Cinnamon প্যানেল থেকেই ব্রাইটনেস, কনট্রাস্ট আর উষ্ণতা।</span></span></a></li>
+    <li><a href="match-monitor-colours-linux/"><b><span lang="en">Match colours on two different monitors in Linux</span><span lang="bn">লিনাক্সে দুই ব্র্যান্ডের মনিটরের রং মেলানো</span></b><span><span lang="en">Why whites differ between brands, and how to bring them close.</span><span lang="bn">দুই ব্র্যান্ডের সাদা কেন আলাদা দেখায়, আর কীভাবে কাছাকাছি আনবেন।</span></span></a></li>
+  </ul>
+  <section class="try">
+    <h2><span lang="en">Skip the terminal</span><span lang="bn">টার্মিনাল ছাড়াই</span></h2>
+    <p><span lang="en">Dimly puts brightness, contrast and warmth for every screen in your top bar or panel. Free and open source.</span><span lang="bn">Dimly সব স্ক্রিনের ব্রাইটনেস, কনট্রাস্ট আর উষ্ণতা টপ বার বা প্যানেলে এনে দেয়। ফ্রি ও ওপেন সোর্স।</span></p>
+    <div class="actions">
+      <a class="btn" download href="https://github.com/saikatnjm/dimly/releases/latest/download/dimly_latest_all.deb"><span lang="en">Download Dimly (.deb)</span><span lang="bn">Dimly ডাউনলোড (.deb)</span></a>
+      <a class="btn" href="../"><span lang="en">See how it works</span><span lang="bn">কীভাবে কাজ করে দেখুন</span></a>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../icon.svg" alt="">Dimly</a>
+    <nav>
+      <a href="https://github.com/saikatnjm/dimly">GitHub</a>
+      <a href="https://github.com/saikatnjm/dimly/releases"><span lang="en">Releases</span><span lang="bn">রিলিজ</span></a>
+      <a href="https://github.com/saikatnjm/dimly/issues"><span lang="en">Report a problem</span><span lang="bn">সমস্যা জানান</span></a>
+    </nav>
+  </div>
+</footer>
+
+<script src="guide.js"></script>
+<script src="../signature.js" defer></script>
+</body>
+</html>

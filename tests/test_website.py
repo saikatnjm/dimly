@@ -35,5 +35,32 @@ class WebsiteTest(unittest.TestCase):
         self.assertIn("dimly_latest_all.deb", (DOCS.parent / ".github" / "workflows" / "ci.yml").read_text())
 
 
+class GuidesTest(unittest.TestCase):
+    GUIDES = sorted((DOCS / "guides").glob("*/index.html"))
+
+    def test_there_are_guides(self):
+        self.assertGreaterEqual(len(self.GUIDES), 5)
+
+    def test_guides_are_bilingual_with_valid_data(self):
+        for page in [DOCS / "guides" / "index.html", *self.GUIDES]:
+            with self.subTest(page=page.parent.name):
+                text = page.read_text()
+                body = text[text.index("<body>"):]
+                self.assertEqual(body.count('<span lang="en">'), body.count('<span lang="bn">'))
+                for block in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', text, re.S):
+                    json.loads(block)
+                self.assertNotRegex(text, r"\b(SLUG|PLACEHOLDER|QUESTION|ANSWER)\b")
+
+    def test_every_guide_is_linked_and_in_the_sitemap(self):
+        sitemap = (DOCS / "sitemap.xml").read_text()
+        index = (DOCS / "guides" / "index.html").read_text()
+        for page in self.GUIDES:
+            slug = page.parent.name
+            with self.subTest(slug=slug):
+                self.assertIn(f"/dimly/guides/{slug}/</loc>", sitemap)
+                self.assertIn(f'href="{slug}/"', index)
+                self.assertIn(f'href="guides/{slug}/"', PAGE)
+
+
 if __name__ == "__main__":
     unittest.main()
